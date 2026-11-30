@@ -1,1 +1,1 @@
-# E-mail outbox: jobs are queued, a worker sends them after the response.
+# E-mail outbox table; the worker is send_email_queue, no Celery.
