@@ -1,1 +1,1 @@
-# users: standard auth.User, no custom user model.
+# User(AbstractUser) with a unique email; created before the first migration.
