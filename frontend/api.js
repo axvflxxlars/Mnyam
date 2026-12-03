@@ -91,6 +91,29 @@ function requireAuth() {
   return true;
 }
 
+// Для сторінок, яким потрібен робочий вхід, а не лише збережений ключ:
+// перевіряє сесію через GET /auth/me/ і оновлює збережені дані користувача.
+// Якщо сесія прострочена, виходить з акаунта й відправляє на вхід.
+async function ensureLoggedIn() {
+  if (!requireAuth()) {
+    return false;
+  }
+  const {
+    ok,
+    status,
+    body
+  } = await apiFetch("/auth/me/");
+  if (status === 401) {
+    clearAuth();
+    goToLogin();
+    return false;
+  }
+  if (ok) {
+    saveUser(body);
+  }
+  return true;
+}
+
 // Викликається на сторінках входу й реєстрації
 function redirectIfLoggedIn() {
   if (isLoggedIn()) {

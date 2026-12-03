@@ -528,3 +528,29 @@ def test_schema_describes_recipe_endpoints(api_client, db):
         "/api/v1/tags/:",
     ]:
         assert path in schema
+
+
+# ---------- Пошук кирилицею ----------
+
+
+@pytest.mark.parametrize("query", ["бур", "Бур", "БУРЯК", "уряк"])
+def test_ingredient_search_ignores_case_for_cyrillic(beet, cabbage, query):
+    response = client_for().get(INGREDIENTS_URL, {"search": query})
+
+    assert [item["name"] for item in response.json()["data"]] == ["Буряк"]
+
+
+@pytest.mark.parametrize("query", ["борщ", "БОРЩ", "Український"])
+def test_recipe_search_ignores_case_for_cyrillic(author, soups, query):
+    make_recipe(author, soups, "Борщ український")
+    make_recipe(author, soups, "Юшка")
+
+    assert list_titles(search=query) == ["Борщ український"]
+
+
+def test_tag_search_ignores_case_for_cyrillic(db):
+    Tag.objects.create(name="Обід")
+
+    response = client_for().get(TAGS_URL, {"search": "обід"})
+
+    assert response.json()["total"] == 1
