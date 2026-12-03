@@ -1,0 +1,1 @@
+{% autoescape off %}{{ author.username }} опублікував(ла) новий рецепт: «{{ recipe.title }}»{% endautoescape %}

@@ -1,0 +1,7 @@
+{% autoescape off %}Вітаємо, {{ user.username }}!
+
+{{ author.username }}, на якого ви підписані, опублікував(ла) новий рецепт «{{ recipe.title }}».
+
+Ви отримали цей лист, бо підписані на автора в Mnyam.
+
+Команда Mnyam{% endautoescape %}
