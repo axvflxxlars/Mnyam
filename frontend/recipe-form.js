@@ -243,10 +243,19 @@ function readableErrors(details) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   submitButton.disabled = true;
-  const {
-    recipe,
-    errors
-  } = await collectRecipe();
+  let recipe;
+  let errors;
+  try {
+    // Пошук інгредієнта йде в мережу, тож збір даних теж може впасти
+    ({
+      recipe,
+      errors
+    } = await collectRecipe());
+  } catch (error) {
+    setStatus("Сервер недоступний. Спробуйте ще раз.", true);
+    submitButton.disabled = false;
+    return;
+  }
   submitButton.disabled = false;
   showFieldErrors(form, errors);
   if (Object.keys(errors).length > 0) {
