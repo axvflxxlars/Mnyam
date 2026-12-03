@@ -128,7 +128,7 @@ function renderRecipe(recipe) {
   renderSteps(recipe);
   renderOwnerActions(recipe);
   renderSocial(recipe);
-  loadComments(true);
+  loadComments(COMMENTS_PER_PAGE);
 
   setStatus("");
   document.getElementById("status").hidden = true;
@@ -219,14 +219,15 @@ favoriteButton.addEventListener("click", () => {
 // ---------- Коментарі ----------
 
 const COMMENTS_PER_PAGE = 10;
+// Найбільше, що API віддає за один запит
+const COMMENTS_MAX = 100;
+const COMMENT_DRAFT_KEY = `comment-draft:${recipeId}`;
 const commentsList = document.getElementById("comments-list");
 const commentsMore = document.getElementById("comments-more");
+const commentsStatus = document.getElementById("comments-status");
 const commentForm = document.getElementById("comment-form");
-let commentsPage = 0;
+let commentsShown = 0;
 let commentsTotal = 0;
-// id показаних коментарів: новий коментар з'являється внизу одразу,
-// і наступна сторінка списку не має показати його вдруге
-const shownComments = new Set();
 
 function formatDate(value) {
   return new Date(value).toLocaleString("uk-UA", {
@@ -259,7 +260,7 @@ function createComment(comment) {
     remove.type = "button";
     remove.className = "link-button";
     remove.textContent = "Видалити";
-    remove.addEventListener("click", () => deleteComment(comment.id, item, remove));
+    remove.addEventListener("click", () => deleteComment(comment.id, remove));
     head.append(remove);
   }
 
@@ -270,75 +271,82 @@ function createComment(comment) {
   return item;
 }
 
-async function loadComments(reset = false) {
-  const status = document.getElementById("comments-status");
-  if (reset) {
-    commentsPage = 0;
-    shownComments.clear();
-    commentsList.replaceChildren();
-  }
+// Показує перші count коментарів, від старих до нових. Список щоразу
+// береться з першої сторінки цілком, тож після додавання чи видалення
+// коментаря нічого не пропускається й не дублюється, а порядок не ламається.
+async function loadComments(count) {
+  const limit = Math.min(Math.max(count, COMMENTS_PER_PAGE), COMMENTS_MAX);
   commentsMore.disabled = true;
   try {
-    const params = new URLSearchParams({
-      page: commentsPage + 1,
-      limit: COMMENTS_PER_PAGE
-    });
     const {
       ok,
       body
-    } = await apiFetch(`/recipes/${recipeId}/comments/?${params}`);
+    } = await apiFetch(`/recipes/${recipeId}/comments/?page=1&limit=${limit}`);
     if (!ok) {
-      status.textContent = errorMessage(body, "Не вдалося завантажити коментарі.");
-      status.classList.add("error");
+      commentsStatus.textContent = errorMessage(body, "Не вдалося завантажити коментарі.");
+      commentsStatus.classList.add("error");
       return;
     }
-    commentsPage = body.page;
     commentsTotal = body.total;
-    const fresh = body.data.filter((comment) => !shownComments.has(comment.id));
-    fresh.forEach((comment) => shownComments.add(comment.id));
-    commentsList.append(...fresh.map(createComment));
-    status.classList.remove("error");
-    status.textContent = commentsTotal === 0 ? "Коментарів ще немає. Будьте першими!" : "";
+    commentsShown = body.data.length;
+    commentsList.replaceChildren(...body.data.map(createComment));
+    commentsStatus.classList.remove("error");
+    if (commentsTotal === 0) {
+      commentsStatus.textContent = "Коментарів ще немає. Будьте першими!";
+    } else if (commentsShown < commentsTotal && limit === COMMENTS_MAX) {
+      commentsStatus.textContent = `Показано перші ${COMMENTS_MAX} коментарів.`;
+    } else {
+      commentsStatus.textContent = "";
+    }
     updateCommentsCount();
-    commentsMore.hidden = commentsList.children.length >= commentsTotal;
+    commentsMore.hidden = commentsShown >= commentsTotal || limit === COMMENTS_MAX;
   } catch (error) {
-    status.textContent = "Сервер недоступний. Коментарі не завантажилися.";
-    status.classList.add("error");
+    commentsStatus.textContent = "Сервер недоступний. Коментарі не завантажилися.";
+    commentsStatus.classList.add("error");
   } finally {
     commentsMore.disabled = false;
   }
 }
 
-async function deleteComment(commentId, item, button) {
+async function deleteComment(commentId, button) {
   if (!confirm("Видалити коментар?")) {
     return;
   }
   button.disabled = true;
-  const {
-    ok,
-    status,
-    body
-  } = await apiFetch(`/comments/${commentId}/`, {
-    method: "DELETE"
-  });
-  if (status === 401) {
-    goToLogin();
-    return;
-  }
-  if (!ok) {
+  try {
+    const {
+      ok,
+      status,
+      body
+    } = await apiFetch(`/comments/${commentId}/`, {
+      method: "DELETE"
+    });
+    if (status === 401) {
+      goToLogin();
+      return;
+    }
+    if (!ok) {
+      alert(errorMessage(body, "Не вдалося видалити коментар."));
+      return;
+    }
+    // Перечитуємо стільки ж коментарів: на місце видаленого стане наступний
+    await loadComments(commentsShown);
+  } catch (error) {
+    alert("Сервер недоступний. Спробуйте ще раз.");
+  } finally {
     button.disabled = false;
-    alert(errorMessage(body, "Не вдалося видалити коментар."));
-    return;
-  }
-  item.remove();
-  commentsTotal -= 1;
-  updateCommentsCount();
-  if (commentsTotal === 0) {
-    document.getElementById("comments-status").textContent = "Коментарів ще немає. Будьте першими!";
   }
 }
 
-commentsMore.addEventListener("click", () => loadComments());
+commentsMore.addEventListener("click", () => loadComments(commentsShown + COMMENTS_PER_PAGE));
+
+// Текст незбереженого коментаря переживає вхід і перезавантаження сторінки
+function saveCommentDraft() {
+  const text = commentForm.elements.text.value;
+  if (text.trim()) {
+    sessionStorage.setItem(COMMENT_DRAFT_KEY, text);
+  }
+}
 
 commentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -364,26 +372,22 @@ commentForm.addEventListener("submit", async (event) => {
       },
     });
     if (status === 401) {
+      saveCommentDraft();
       goToLogin();
       return;
     }
     if (!ok) {
-      showFieldErrors(commentForm, fieldErrors(body));
-      if (!fieldErrors(body).text) {
-        showFieldErrors(commentForm, {
-          text: [errorMessage(body)]
-        });
-      }
+      const details = fieldErrors(body);
+      showFieldErrors(commentForm, details.text ? details : {
+        text: [errorMessage(body)]
+      });
       return;
     }
     showFieldErrors(commentForm, {});
     textarea.value = "";
-    commentsTotal += 1;
-    updateCommentsCount();
-    document.getElementById("comments-status").textContent = "";
-    // Коментарі йдуть від старих до нових, тож новий — у самому низу
-    shownComments.add(body.id);
-    commentsList.append(createComment(body));
+    sessionStorage.removeItem(COMMENT_DRAFT_KEY);
+    // Новий коментар найновіший, тож показуємо список до самого кінця
+    await loadComments(commentsTotal + 1);
   } catch (error) {
     showFieldErrors(commentForm, {
       text: ["Сервер недоступний. Спробуйте ще раз."]
@@ -395,11 +399,28 @@ commentForm.addEventListener("submit", async (event) => {
 
 function setupCommentForm() {
   const loggedIn = isLoggedIn();
+  if (!loggedIn) {
+    saveCommentDraft();
+  }
   commentForm.hidden = !loggedIn;
   document.getElementById("comment-login").hidden = loggedIn;
   document.getElementById("comment-login-link").href =
     `login.html?next=${encodeURIComponent(currentPage())}`;
+  const draft = sessionStorage.getItem(COMMENT_DRAFT_KEY);
+  if (loggedIn && draft && !commentForm.elements.text.value) {
+    commentForm.elements.text.value = draft;
+  }
 }
+
+// Сесія закінчилася під час роботи зі сторінкою (api.js викликав clearAuth):
+// ховаємо форму й кнопки, доступні лише після входу, зберігши введений текст
+window.addEventListener("auth-changed", () => {
+  setupCommentForm();
+  document.getElementById("owner-actions").hidden = true;
+  if (commentsShown > 0) {
+    loadComments(commentsShown);
+  }
+});
 
 async function loadRecipe() {
   if (!recipeId || !/^\d+$/.test(recipeId)) {
