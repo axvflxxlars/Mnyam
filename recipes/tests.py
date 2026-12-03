@@ -6,14 +6,14 @@ from users.models import User
 
 from .models import Category, Ingredient, Recipe, RecipeIngredient, RecipeStep, Tag
 
-RECIPES_URL = "/api/v1/recipes"
-CATEGORIES_URL = "/api/v1/categories"
-INGREDIENTS_URL = "/api/v1/ingredients"
-TAGS_URL = "/api/v1/tags"
+RECIPES_URL = "/api/v1/recipes/"
+CATEGORIES_URL = "/api/v1/categories/"
+INGREDIENTS_URL = "/api/v1/ingredients/"
+TAGS_URL = "/api/v1/tags/"
 
 
 def detail_url(recipe_id):
-    return f"{RECIPES_URL}/{recipe_id}"
+    return f"{RECIPES_URL}{recipe_id}/"
 
 
 def client_for(user=None):
