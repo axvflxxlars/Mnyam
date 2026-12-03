@@ -1,6 +1,16 @@
+import logging
+
+from django.conf import settings
+from django.core.mail import send_mail
 from django.template.loader import render_to_string
+from django.utils import timezone
 
 from .models import EmailMessage
+
+logger = logging.getLogger(__name__)
+
+# Після стількох невдалих спроб лист отримує статус failed і більше не надсилається
+MAX_ATTEMPTS = 3
 
 
 def queue_email(kind, to_user, context=None):
@@ -12,7 +22,8 @@ def queue_email(kind, to_user, context=None):
     - verify_email, password_reset: link — посилання з токеном;
     - like: actor — хто вподобав, recipe — рецепт;
     - comment: actor — хто прокоментував, recipe — рецепт, text — текст коментаря;
-    - new_recipe: author — автор, recipe — новий рецепт.
+    - new_recipe: author — автор, recipe — новий рецепт;
+    - follow: actor — новий підписник.
 
     Отримувач потрапляє в шаблон як user автоматично.
     Повертає створений EmailMessage або None, якщо в отримувача немає пошти.
@@ -38,3 +49,42 @@ def queue_email(kind, to_user, context=None):
         subject=subject,
         body=body,
     )
+
+
+def send_queued_emails(limit=100):
+    """Надсилає листи зі статусом pending, найстаріші першими.
+
+    Успіх: status = sent і час надсилання. Помилка: attempts + 1 і текст
+    помилки в error; після MAX_ATTEMPTS спроб — status = failed.
+    Повертає пару (надіслано, не вдалося).
+    """
+    pending = EmailMessage.objects.filter(status=EmailMessage.Status.PENDING)
+    sent = failed = 0
+    for message in pending[:limit]:
+        message.attempts += 1
+        try:
+            send_mail(
+                message.subject,
+                message.body,
+                settings.DEFAULT_FROM_EMAIL,
+                [message.to_email],
+            )
+        # Будь-яка помилка поштового сервера не має зупиняти решту черги
+        except Exception as error:
+            message.error = str(error) or error.__class__.__name__
+            if message.attempts >= MAX_ATTEMPTS:
+                message.status = EmailMessage.Status.FAILED
+            failed += 1
+            logger.warning(
+                "Лист id=%s не надіслано (спроба %s): %s",
+                message.id,
+                message.attempts,
+                message.error,
+            )
+        else:
+            message.status = EmailMessage.Status.SENT
+            message.sent_at = timezone.now()
+            message.error = ""
+            sent += 1
+        message.save(update_fields=["status", "attempts", "error", "sent_at"])
+    return sent, failed
