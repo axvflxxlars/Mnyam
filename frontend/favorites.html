@@ -2,6 +2,23 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8">
+    <script>
+      // Тема виставляється до першого малювання, інакше сторінка блимне світлим
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("theme");
+        } catch (error) {
+          // приватний режим: сховище може кидати SecurityError
+        }
+        var dark = saved
+          ? saved === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Обране — Mnyam</title>
     <link rel="stylesheet" href="style.css">

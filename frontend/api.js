@@ -330,6 +330,65 @@ function createHeaderSearch() {
   return form;
 }
 
+const THEME_KEY = "theme";
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.dataset.theme = "dark";
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    // Сховище може бути недоступним; тема все одно вже застосована
+  }
+}
+
+// У світлій темі показуємо місяць (перехід у темну), у темній - сонце
+function themeIcon(theme) {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("width", "18");
+  icon.setAttribute("height", "18");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML =
+    theme === "dark"
+      ? '<circle cx="12" cy="12" r="4.2" fill="currentColor"/>' +
+        '<path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8' +
+        'M5.1 5.1l2 2M16.9 16.9l2 2M18.9 5.1l-2 2M7.1 16.9l-2 2" ' +
+        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+      : '<path d="M20.6 14.4A8.6 8.6 0 0 1 9.6 3.4a8.6 8.6 0 1 0 11 11z" fill="currentColor"/>';
+  return icon;
+}
+
+// Перемикач теми: іконка без підпису, ліворуч від імені користувача
+function createThemeToggle() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "theme-toggle";
+
+  const paint = () => {
+    const theme = currentTheme();
+    const next = theme === "dark" ? "світлу" : "темну";
+    button.replaceChildren(themeIcon(theme));
+    button.setAttribute("aria-label", `Увімкнути ${next} тему`);
+    button.title = `Увімкнути ${next} тему`;
+  };
+
+  button.addEventListener("click", () => {
+    applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    paint();
+  });
+
+  paint();
+  return button;
+}
+
 function renderHeader() {
   const nav = document.getElementById("nav");
   nav.replaceChildren();
@@ -352,6 +411,7 @@ function renderHeader() {
 
   const account = document.createElement("div");
   account.className = "account";
+  account.append(createThemeToggle());
 
   if (isLoggedIn()) {
     // Ім'я веде на власний профіль
