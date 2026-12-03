@@ -1,0 +1,7 @@
+{% autoescape off %}Вітаємо, {{ user.username }}!
+
+{{ actor.username }} прокоментував(ла) ваш рецепт «{{ recipe.title }}»:
+
+«{{ text }}»
+
+Команда Mnyam{% endautoescape %}
