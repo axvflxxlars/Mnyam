@@ -119,7 +119,9 @@ CORS_ALLOWED_ORIGINS = [
     origin for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if origin
 ]
 
-FRONTEND_URL = os.environ.get("FRONTEND_URL") or "http://127.0.0.1:5500"
+# Сторінки фронтенду з папки frontend/ віддає сам Django (config/frontend.py)
+FRONTEND_DIR = BASE_DIR / "frontend"
+FRONTEND_URL = os.environ.get("FRONTEND_URL") or "http://127.0.0.1:8000"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
