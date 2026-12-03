@@ -60,6 +60,7 @@ python -m venv .venv
 | `DEBUG` | `True` для локальної розробки |
 | `DATABASE_URL` | порожньо — SQLite у `db.sqlite3`; для PostgreSQL див. нижче |
 | `CORS_ALLOWED_ORIGINS` | адреси фронтенду через кому, за замовчуванням `http://127.0.0.1:5500,http://localhost:5500` |
+| `FRONTEND_URL` | база посилань у листах підтвердження пошти й скидання пароля, за замовчуванням `http://127.0.0.1:5500` |
 | `MAILER_BACKEND` | `console` — листи друкуються в терміналі; для справжньої пошти — SMTP-бекенд Django |
 | `DEFAULT_FROM_EMAIL` | адреса відправника листів |
 
