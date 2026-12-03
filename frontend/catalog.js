@@ -160,7 +160,8 @@ async function loadCategories() {
       body
     } = await apiFetch("/categories/");
     if (ok) {
-      categories = body.data;
+      // GET /categories/ повертає масив; формат { data } підтримує mock.js
+      categories = Array.isArray(body) ? body : body.data;
     }
   } catch (error) {
     // Без категорій сторінка працює далі, просто без швидких посилань
