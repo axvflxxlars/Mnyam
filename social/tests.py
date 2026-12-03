@@ -295,6 +295,7 @@ def test_feed_shows_only_followed_authors(taras, yaryna, soups, beet, user):
 
     assert response.status_code == 200
     assert [item["id"] for item in response.json()["data"]] == [followed.id]
+    assert response.json()["data"][0]["likes_count"] == 0
     assert hidden.id not in [item["id"] for item in response.json()["data"]]
 
 
@@ -369,6 +370,87 @@ def test_user_recipes_lists_only_published(api_client, soups, beet, user):
 
     assert response.status_code == 200
     assert [item["title"] for item in response.json()["data"]] == ["Борщ"]
+
+
+def test_recipe_list_reports_likes_and_comments(api_client, borsch, taras):
+    Like.objects.create(recipe=borsch, user=taras)
+    Comment.objects.create(recipe=borsch, author=taras, text="Смачно")
+
+    response = api_client.get("/api/v1/recipes/")
+
+    item = response.json()["data"][0]
+    assert item["likes_count"] == 1
+    assert item["comments_count"] == 1
+
+
+def test_recipe_list_sorts_by_popular(api_client, soups, beet, user, taras):
+    quiet = Recipe.objects.create(
+        title="Тихий", cooking_time=10, servings=1, category=soups, author=user
+    )
+    loud = Recipe.objects.create(
+        title="Гучний", cooking_time=20, servings=1, category=soups, author=user
+    )
+    Like.objects.create(recipe=loud, user=taras)
+
+    response = api_client.get("/api/v1/recipes/", {"sort": "popular"})
+
+    assert [item["id"] for item in response.json()["data"]] == [loud.id, quiet.id]
+
+
+def test_recipe_detail_reports_viewer_flags(borsch, taras, taras_client):
+    Like.objects.create(recipe=borsch, user=taras)
+
+    response = taras_client.get(f"/api/v1/recipes/{borsch.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["is_liked"] is True
+    assert response.json()["is_favorited"] is False
+
+
+def recipe_payload(soups, beet):
+    return {
+        "title": "Борщ",
+        "cooking_time": 90,
+        "servings": 4,
+        "category_id": soups.id,
+        "ingredients": [{"ingredient_id": beet.id, "amount": "2.00", "unit": "шт"}],
+        "steps": ["Нарізати", "Варити"],
+    }
+
+
+def test_new_recipe_queues_letter_to_followers(soups, beet, user, taras, yaryna):
+    Follow.objects.create(follower=taras, author=user)
+    Follow.objects.create(follower=yaryna, author=taras)
+    client = client_for(user)
+
+    response = client.post(
+        "/api/v1/recipes/", recipe_payload(soups, beet), format="json"
+    )
+
+    assert response.status_code == 201
+    letters = EmailMessage.objects.filter(kind=EmailMessage.Kind.NEW_RECIPE)
+    assert [letter.to_email for letter in letters] == ["taras@example.com"]
+    assert "Борщ" in letters[0].body
+    assert "olena" in letters[0].body
+
+
+def test_recipe_update_sends_no_new_recipe_letter(soups, beet, user, taras):
+    Follow.objects.create(follower=taras, author=user)
+    recipe = Recipe.objects.create(
+        title="Борщ",
+        cooking_time=90,
+        servings=4,
+        category=soups,
+        author=user,
+    )
+    client = client_for(user)
+
+    response = client.put(
+        f"/api/v1/recipes/{recipe.id}/", recipe_payload(soups, beet), format="json"
+    )
+
+    assert response.status_code == 200
+    assert not EmailMessage.objects.filter(kind=EmailMessage.Kind.NEW_RECIPE).exists()
 
 
 def test_comment_longer_than_limit_is_rejected(borsch, taras_client):

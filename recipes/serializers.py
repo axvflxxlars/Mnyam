@@ -10,6 +10,18 @@ from .models import Category, Ingredient, Recipe, RecipeIngredient, RecipeStep, 
 User = get_user_model()
 
 
+def annotated_count(recipe, annotation, related):
+    value = getattr(recipe, annotation, None)
+    if value is not None:
+        return value
+    return getattr(recipe, related).count()
+
+
+def has_related(queryset, request):
+    user = getattr(request, "user", None)
+    return bool(user and user.is_authenticated and queryset.filter(user=user).exists())
+
+
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
@@ -66,6 +78,10 @@ class RecipeSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     # Автора не передають у запиті: його підставляє в'юха з токена
     author = AuthorShortSerializer(read_only=True)
+    likes_count = serializers.SerializerMethodField()
+    comments_count = serializers.SerializerMethodField()
+    is_liked = serializers.SerializerMethodField()
+    is_favorited = serializers.SerializerMethodField()
     ingredients = RecipeIngredientSerializer(
         source="recipe_ingredients",
         many=True,
@@ -96,12 +112,28 @@ class RecipeSerializer(serializers.ModelSerializer):
             "category_id",
             "category",
             "author",
+            "likes_count",
+            "comments_count",
+            "is_liked",
+            "is_favorited",
             "ingredients",
             "steps",
             "tags",
             "status",
         ]
         read_only_fields = ["id", "created_at", "status"]
+
+    def get_likes_count(self, recipe) -> int:
+        return annotated_count(recipe, "likes_count", "likes")
+
+    def get_comments_count(self, recipe) -> int:
+        return annotated_count(recipe, "comments_count", "comments")
+
+    def get_is_liked(self, recipe) -> bool:
+        return has_related(recipe.likes.all(), self.context.get("request"))
+
+    def get_is_favorited(self, recipe) -> bool:
+        return has_related(recipe.favorites.all(), self.context.get("request"))
 
     def validate_ingredients(self, items):
         ids = [item["ingredient"].id for item in items]
@@ -177,6 +209,8 @@ class RecipeListSerializer(serializers.ModelSerializer):
 
     category = CategorySerializer(read_only=True)
     author = AuthorShortSerializer(read_only=True)
+    likes_count = serializers.SerializerMethodField()
+    comments_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Recipe
@@ -188,6 +222,14 @@ class RecipeListSerializer(serializers.ModelSerializer):
             "image_url",
             "category",
             "author",
+            "likes_count",
+            "comments_count",
             "servings",
             "created_at",
         ]
+
+    def get_likes_count(self, recipe) -> int:
+        return annotated_count(recipe, "likes_count", "likes")
+
+    def get_comments_count(self, recipe) -> int:
+        return annotated_count(recipe, "comments_count", "comments")
