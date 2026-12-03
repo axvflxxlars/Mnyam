@@ -22,6 +22,12 @@ class IngredientSerializer(serializers.ModelSerializer):
         fields = ["id", "name"]
 
 
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ["id", "name"]
+
+
 class AuthorShortSerializer(serializers.ModelSerializer):
     """Автор у складі рецепта: лише id та ім'я."""
 
