@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стрічка — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <div class="page-head">
+        <h1>Стрічка</h1>
+        <p class="hint">Нові рецепти авторів, за якими ви стежите.</p>
+      </div>
+      <div id="following" class="following" hidden>
+        <span class="hint">Ви стежите за:</span>
+        <ul id="following-list" class="following-list">
+        </ul>
+      </div>
+      <p id="recipes-status" class="status"></p>
+      <ul id="recipes-grid" class="recipe-grid">
+      </ul>
+      <button id="recipes-more" type="button" class="outline more-button" hidden>Показати ще</button>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="feed.js"></script>
+  </body>
+</html>

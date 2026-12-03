@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обране — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <div class="page-head">
+        <h1>Обране</h1>
+        <p class="hint">Рецепти, які ви зберегли кнопкою «В обране».</p>
+      </div>
+      <p id="recipes-status" class="status"></p>
+      <ul id="recipes-grid" class="recipe-grid">
+      </ul>
+      <button id="recipes-more" type="button" class="outline more-button" hidden>Показати ще</button>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="favorites.js"></script>
+  </body>
+</html>

@@ -105,6 +105,12 @@ h3 {
 
 .user-name {
   font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.user-name:hover {
+  color: var(--accent);
 }
 
 /* ---------- Кнопки ---------- */
@@ -877,6 +883,114 @@ button:disabled {
 .link-button:hover {
   text-decoration: underline;
   background: none;
+}
+
+/* ---------- Вхід, реєстрація, пароль ---------- */
+
+.auth-page h1 {
+  margin: 8px 0 18px;
+  font-size: 38px;
+}
+
+.auth-page .card {
+  padding: 8px 24px 24px;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.notice-card {
+  padding: 24px;
+}
+
+.notice-card h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+/* ---------- Профіль, стрічка, обране ---------- */
+
+.page-head h1 {
+  margin: 0 0 4px;
+  font-size: 38px;
+}
+
+.page-head {
+  margin-bottom: 24px;
+}
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.avatar-large {
+  width: 84px;
+  height: 84px;
+  font-family: var(--serif);
+  font-size: 40px;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.profile-info h1 {
+  margin: 0 0 4px;
+  font-size: 38px;
+}
+
+.profile-info .hint {
+  margin: 0;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-stats {
+  margin-bottom: 8px;
+}
+
+.account-card {
+  margin: 16px 0 40px;
+}
+
+.account-card h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+}
+
+.following {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.following-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more-button {
+  display: block;
+  margin: 28px auto 0;
 }
 
 /* ---------- Вузькі екрани ---------- */

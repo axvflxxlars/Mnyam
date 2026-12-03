@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реєстрація — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container narrow auth-page">
+      <h1>Реєстрація</h1>
+      <p id="status" class="status"></p>
+      <form id="register-form" class="form card" novalidate>
+        <label>
+          Ім'я користувача
+          <input name="username" autocomplete="username" maxlength="150" required>
+        </label>
+        <p class="hint">Латинські літери, цифри та символи @ . + - _</p>
+        <p class="field-error" data-for="username"></p>
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <p class="field-error" data-for="email"></p>
+        <label>
+          Пароль
+          <input name="password" type="password" autocomplete="new-password" required>
+        </label>
+        <p class="hint">Щонайменше 8 символів, не лише цифри й не схожий на ім'я.</p>
+        <p class="field-error" data-for="password"></p>
+        <label>
+          Повторіть пароль
+          <input name="password_repeat"
+                 type="password"
+                 autocomplete="new-password"
+                 required>
+        </label>
+        <p class="field-error" data-for="password_repeat"></p>
+        <button type="submit">Створити акаунт</button>
+      </form>
+      <section id="register-done" class="card notice-card" hidden>
+        <h2>Акаунт створено</h2>
+        <p>Ми надіслали лист на <strong id="register-email"></strong>. Перейдіть за посиланням у ньому, щоб підтвердити пошту.</p>
+        <a id="continue-link" class="button" href="index.html">Продовжити</a>
+      </section>
+      <p class="auth-links">
+        <span>Уже маєте акаунт? <a id="login-link" href="login.html">Увійти</a></span>
+      </p>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="register.js"></script>
+  </body>
+</html>
