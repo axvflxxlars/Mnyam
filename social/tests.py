@@ -451,3 +451,143 @@ def test_recipe_update_sends_no_new_recipe_letter(soups, beet, user, taras):
 
     assert response.status_code == 200
     assert not EmailMessage.objects.filter(kind=EmailMessage.Kind.NEW_RECIPE).exists()
+
+
+def test_comment_longer_than_limit_is_rejected(borsch, taras_client):
+    response = taras_client.post(COMMENTS_URL.format(borsch.id), {"text": "а" * 2001})
+
+    assert response.status_code == 400
+    assert "text" in response.json()["details"]
+
+
+def test_comment_on_unknown_recipe_post_returns_404(taras_client):
+    response = taras_client.post(COMMENTS_URL.format(999), {"text": "Смачно"})
+
+    assert response.status_code == 404
+
+
+def test_comment_on_hidden_recipe_post_returns_404(borsch, taras_client):
+    borsch.status = Recipe.Status.HIDDEN
+    borsch.save(update_fields=["status"])
+
+    response = taras_client.post(COMMENTS_URL.format(borsch.id), {"text": "Смачно"})
+
+    assert response.status_code == 404
+
+
+def test_comment_delete_requires_token(api_client, borsch, taras):
+    comment = Comment.objects.create(recipe=borsch, author=taras, text="Смачно")
+
+    assert api_client.delete(COMMENT_URL.format(comment.id)).status_code == 401
+
+
+def test_deleting_unknown_comment_returns_404(taras_client):
+    assert taras_client.delete(COMMENT_URL.format(999)).status_code == 404
+
+
+def test_comments_list_reports_pagination(api_client, borsch, taras):
+    for text in ("раз", "два", "три"):
+        Comment.objects.create(recipe=borsch, author=taras, text=text)
+
+    body = api_client.get(COMMENTS_URL.format(borsch.id), {"limit": 2}).json()
+
+    assert (body["page"], body["limit"], body["total"]) == (1, 2, 3)
+    assert len(body["data"]) == 2
+
+
+def test_unlike_removes_existing_like(borsch, taras, taras_client):
+    Like.objects.create(recipe=borsch, user=taras)
+
+    assert taras_client.delete(LIKES_URL.format(borsch.id)).status_code == 204
+    assert not Like.objects.filter(recipe=borsch, user=taras).exists()
+
+
+def test_unlike_requires_token(api_client, borsch):
+    assert api_client.delete(LIKES_URL.format(borsch.id)).status_code == 401
+
+
+def test_like_unknown_recipe_returns_404(taras_client):
+    assert taras_client.post(LIKES_URL.format(999)).status_code == 404
+
+
+def test_like_hidden_recipe_returns_404(borsch, taras_client):
+    borsch.status = Recipe.Status.HIDDEN
+    borsch.save(update_fields=["status"])
+
+    assert taras_client.post(LIKES_URL.format(borsch.id)).status_code == 404
+
+
+def test_second_like_sends_no_second_letter(borsch, taras_client):
+    taras_client.post(LIKES_URL.format(borsch.id))
+    taras_client.post(LIKES_URL.format(borsch.id))
+
+    assert EmailMessage.objects.filter(kind=EmailMessage.Kind.LIKE).count() == 1
+
+
+def test_unfavorite_removes_existing_favorite(borsch, taras, taras_client):
+    Favorite.objects.create(recipe=borsch, user=taras)
+
+    assert taras_client.delete(FAVORITES_URL.format(borsch.id)).status_code == 204
+    assert not Favorite.objects.filter(recipe=borsch, user=taras).exists()
+
+
+def test_favorite_requires_token(api_client, borsch):
+    assert api_client.post(FAVORITES_URL.format(borsch.id)).status_code == 401
+    assert api_client.delete(FAVORITES_URL.format(borsch.id)).status_code == 401
+
+
+def test_favorite_unknown_recipe_returns_404(taras_client):
+    assert taras_client.post(FAVORITES_URL.format(999)).status_code == 404
+
+
+def test_follow_requires_token(api_client, taras):
+    assert api_client.post(FOLLOW_URL.format(taras.id)).status_code == 401
+    assert api_client.delete(FOLLOW_URL.format(taras.id)).status_code == 401
+
+
+def test_follow_unknown_user_returns_404(taras_client):
+    assert taras_client.post(FOLLOW_URL.format(999)).status_code == 404
+
+
+def test_unfollow_removes_existing_follow(taras, user):
+    Follow.objects.create(follower=user, author=taras)
+    client = client_for(user)
+
+    assert client.delete(FOLLOW_URL.format(taras.id)).status_code == 204
+    assert not Follow.objects.exists()
+
+
+def test_following_requires_token(api_client):
+    assert api_client.get(FOLLOWING_URL).status_code == 401
+
+
+def test_profile_ignores_hidden_recipes_and_their_likes(
+    api_client, borsch, user, taras, yaryna
+):
+    borsch.status = Recipe.Status.HIDDEN
+    borsch.save(update_fields=["status"])
+    Like.objects.create(recipe=borsch, user=taras)
+    Follow.objects.create(follower=user, author=yaryna)
+
+    body = api_client.get(USER_URL.format(user.id)).json()
+
+    assert body["recipes_count"] == 0
+    assert body["likes_received"] == 0
+    assert body["following_count"] == 1
+
+
+def test_user_recipes_ignores_author_param(api_client, borsch, user, taras):
+    response = api_client.get(USER_RECIPES_URL.format(user.id), {"author": taras.id})
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["data"]] == [borsch.id]
+
+
+def test_user_recipes_rejects_bad_page(api_client, user):
+    response = api_client.get(USER_RECIPES_URL.format(user.id), {"page": "abc"})
+
+    assert response.status_code == 400
+
+
+def test_user_recipes_unknown_user_returns_404(api_client, db):
+    assert api_client.get(USER_RECIPES_URL.format(999)).status_code == 404
