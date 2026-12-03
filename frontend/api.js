@@ -8,9 +8,9 @@ const API_URL = location.port === "5500" ?
   "http://127.0.0.1:8000/api/v1" :
   `${location.origin}/api/v1`;
 
-// Поки бекенд не готовий, запити обробляє mock.js із тестовими даними.
-// Коли бекенд запрацює, поставте false.
-const USE_MOCK = true;
+// true: запити обробляє mock.js із тестовими даними, бекенд не потрібен.
+// false: запити йдуть на справжній бекенд за адресою API_URL.
+const USE_MOCK = false;
 
 const ACCESS_KEY = "access_token";
 const REFRESH_KEY = "refresh_token";
@@ -184,9 +184,22 @@ async function apiFetch(path, options = {}) {
 
 // ---------- Помилки ----------
 
-// Текст помилки з відповіді у форматі { "error": "...", "details": {...} }
+// Текст помилки з відповіді у форматі { "error": "...", "details": {...} }.
+// Стандартний формат DRF { "detail": "..." } теж розуміємо.
 function errorMessage(body, fallback = "Щось пішло не так. Спробуйте ще раз.") {
-  return (body && body.error) || fallback;
+  return (body && (body.error || body.detail)) || fallback;
+}
+
+// Помилки полів з відповіді 400: { "details": { "title": [...] } }.
+// Якщо обгортки error/details немає, помилки полів лежать прямо в тілі.
+function fieldErrors(body) {
+  if (!body || typeof body !== "object") {
+    return {};
+  }
+  if (body.details && typeof body.details === "object") {
+    return body.details;
+  }
+  return body.error || body.detail ? {} : body;
 }
 
 // Перетворює повідомлення з details (рядок, список або вкладений об'єкт)
@@ -225,6 +238,7 @@ function setStatus(text, isError = false) {
 // Третій елемент: true, якщо посилання показуємо лише авторизованим.
 const NAV_LINKS = [
   ["index.html", "Каталог", false],
+  ["recipe-form.html", "Додати рецепт", true],
 ];
 
 // Іконка лупи для полів пошуку
@@ -354,6 +368,19 @@ function formatTime(minutes) {
   return rest ? `${hours} год ${rest} хв` : `${hours} год`;
 }
 
+// Кількість інгредієнта: 2, 0,5, 1,25
+function formatAmount(value) {
+  return Number(value).toLocaleString("uk-UA", {
+    maximumFractionDigits: 2
+  });
+}
+
+// Список категорій: GET /categories/ повертає масив,
+// старий формат { data: [...] } теж підтримуємо
+function categoryList(body) {
+  return Array.isArray(body) ? body : (body && body.data) || [];
+}
+
 function heartIcon() {
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("width", "15");
@@ -371,6 +398,31 @@ function createPill(text, className = "") {
   pill.className = `pill ${className}`.trim();
   pill.textContent = text;
   return pill;
+}
+
+// Кольорова заглушка з першою літерою назви, поки в рецепта немає фото
+function createPlaceholder(recipe) {
+  const placeholder = document.createElement("div");
+  placeholder.className = `recipe-placeholder tone-${recipe.category.id % 5}`;
+  placeholder.textContent = recipe.title.charAt(0);
+  return placeholder;
+}
+
+// Посилання на профіль автора з кружечком-аватаркою
+function createAuthorLink(author) {
+  const link = document.createElement("a");
+  link.className = "author";
+  link.href = `profile.html?id=${author.id}`;
+
+  const avatar = document.createElement("span");
+  avatar.className = "avatar";
+  avatar.textContent = author.username.charAt(0);
+
+  const name = document.createElement("span");
+  name.textContent = author.username;
+
+  link.append(avatar, name);
+  return link;
 }
 
 // Картка рецепта для будь-якого списку: каталог, стрічка, обране, профіль автора.
@@ -392,10 +444,7 @@ function createRecipeCard(recipe) {
     image.loading = "lazy";
     media.append(image);
   } else {
-    const placeholder = document.createElement("div");
-    placeholder.className = `recipe-placeholder tone-${recipe.category.id % 5}`;
-    placeholder.textContent = recipe.title.charAt(0);
-    media.append(placeholder);
+    media.append(createPlaceholder(recipe));
   }
 
   const pills = document.createElement("div");
@@ -405,12 +454,16 @@ function createRecipeCard(recipe) {
     createPill(DIFFICULTY[recipe.difficulty], recipe.difficulty),
   );
 
-  const likes = document.createElement("span");
-  likes.className = "likes";
-  likes.setAttribute("aria-label", `Лайків: ${recipe.likes_count}`);
-  likes.append(heartIcon(), formatCount(recipe.likes_count));
+  media.append(pills);
 
-  media.append(pills, likes);
+  // Лайки з'являться в API разом із застосунком social
+  if (typeof recipe.likes_count === "number") {
+    const likes = document.createElement("span");
+    likes.className = "likes";
+    likes.setAttribute("aria-label", `Лайків: ${recipe.likes_count}`);
+    likes.append(heartIcon(), formatCount(recipe.likes_count));
+    media.append(likes);
+  }
 
   const title = document.createElement("h3");
   title.className = "recipe-title";
@@ -419,18 +472,6 @@ function createRecipeCard(recipe) {
   card.append(media, title);
 
   // Автор — окреме посилання на профіль, тому воно поза посиланням на рецепт
-  const author = document.createElement("a");
-  author.className = "author";
-  author.href = `profile.html?id=${recipe.author.id}`;
-
-  const avatar = document.createElement("span");
-  avatar.className = "avatar";
-  avatar.textContent = recipe.author.username.charAt(0);
-
-  const authorName = document.createElement("span");
-  authorName.textContent = recipe.author.username;
-
-  author.append(avatar, authorName);
-  item.append(card, author);
+  item.append(card, createAuthorLink(recipe.author));
   return item;
 }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рецепт — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container recipe-page">
+      <p id="status" class="status">Завантаження...</p>
+      <article id="recipe" hidden>
+        <div class="recipe-hero">
+          <div id="recipe-media" class="recipe-media recipe-hero-media"></div>
+          <div class="recipe-summary">
+            <a id="recipe-category" class="chip"></a>
+            <h1 id="recipe-title"></h1>
+            <p id="recipe-hidden" class="notice" hidden>
+              Рецепт приховано модератором. Його бачите лише ви та адміністратори.
+            </p>
+            <p id="recipe-description" class="recipe-description"></p>
+            <ul id="recipe-facts" class="facts">
+            </ul>
+            <div id="recipe-author"></div>
+            <ul id="recipe-tags" class="tags">
+            </ul>
+            <div id="owner-actions" class="owner-actions" hidden>
+              <a id="edit-link" class="button outline">Редагувати</a>
+              <button id="delete-button" type="button" class="danger">Видалити</button>
+            </div>
+            <p id="action-status" class="status"></p>
+          </div>
+        </div>
+        <div class="recipe-body">
+          <section class="ingredients">
+            <h2>Інгредієнти</h2>
+            <p id="servings-note" class="hint"></p>
+            <ul id="ingredients-list">
+            </ul>
+          </section>
+          <section class="steps">
+            <h2>Приготування</h2>
+            <ol id="steps-list">
+            </ol>
+          </section>
+        </div>
+      </article>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="recipe.js"></script>
+  </body>
+</html>

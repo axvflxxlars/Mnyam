@@ -1,7 +1,6 @@
-// Тестові дані замість бекенду, поки USE_MOCK = true в api.js.
-// Формат відповідей повторює контракт у README бекенду, тому сторінки
-// не доведеться переписувати, коли запрацює справжнє API.
-// Коли бекенд буде готовий, цей файл можна видалити разом із <script src="mock.js">.
+// Тестові дані замість бекенду, коли USE_MOCK = true в api.js.
+// Формат відповідей повторює справжнє API, тому сторінки працюють однаково
+// з тестовими даними й з бекендом. Зміни в mock живуть до перезавантаження сторінки.
 
 const MOCK_CATEGORIES = [{
   id: 1,
@@ -261,6 +260,46 @@ function mockFilterRecipes(params) {
   return result.map(mockListItem);
 }
 
+// Рецепт у форматі GET /recipes/{id}/
+function mockDetail(recipe) {
+  return {
+    ...recipe,
+    status: "published",
+    is_liked: false,
+    is_favorited: false,
+  };
+}
+
+// Рецепт із тіла POST/PUT: кроки нумеруються, інгредієнти беруться за id
+function mockBuildRecipe(id, body, previous = {}) {
+  return {
+    ...previous,
+    id,
+    title: body.title,
+    description: body.description || "",
+    cooking_time: body.cooking_time,
+    difficulty: body.difficulty,
+    servings: body.servings,
+    image_url: body.image_url || "",
+    category: MOCK_CATEGORIES.find((item) => item.id === body.category_id) || MOCK_CATEGORIES[0],
+    author: previous.author || MOCK_USERS[0],
+    likes_count: previous.likes_count || 0,
+    comments_count: previous.comments_count || 0,
+    created_at: previous.created_at || new Date().toISOString(),
+    tags: body.tags || previous.tags || [],
+    ingredients: body.ingredients.map((item) => ({
+      id: item.ingredient_id,
+      name: MOCK_INGREDIENTS.find((ingredient) => ingredient.id === item.ingredient_id).name,
+      amount: item.amount,
+      unit: item.unit,
+    })),
+    steps: body.steps.map((text, index) => ({
+      order: index + 1,
+      text
+    })),
+  };
+}
+
 function mockFetch(path, request) {
   const url = new URL(path, "http://mock");
   const route = url.pathname;
@@ -272,26 +311,52 @@ function mockFetch(path, request) {
     return mockResponse(200, mockPage(mockFilterRecipes(params), params));
   }
 
+  if (method === "POST" && route === "/recipes/") {
+    if (!getAccessToken()) {
+      return mockResponse(401, {
+        error: "Потрібно увійти."
+      });
+    }
+    const recipe = mockBuildRecipe(Math.max(...MOCK_RECIPES.map((item) => item.id)) + 1, body);
+    MOCK_RECIPES.unshift(recipe);
+    return mockResponse(201, mockDetail(recipe));
+  }
+
   const recipeMatch = route.match(/^\/recipes\/(\d+)\/$/);
-  if (method === "GET" && recipeMatch) {
-    const recipe = MOCK_RECIPES.find((item) => item.id === Number(recipeMatch[1]));
-    if (!recipe) {
+  if (recipeMatch) {
+    const index = MOCK_RECIPES.findIndex((item) => item.id === Number(recipeMatch[1]));
+    if (index === -1) {
       return mockResponse(404, {
         error: "Рецепт не знайдено."
       });
     }
-    return mockResponse(200, {
-      ...recipe,
-      status: "published",
-      is_liked: false,
-      is_favorited: false,
-    });
+    if (method === "GET") {
+      return mockResponse(200, mockDetail(MOCK_RECIPES[index]));
+    }
+    if (method === "PUT") {
+      const recipe = mockBuildRecipe(MOCK_RECIPES[index].id, body, MOCK_RECIPES[index]);
+      MOCK_RECIPES[index] = recipe;
+      return mockResponse(200, mockDetail(recipe));
+    }
+    if (method === "DELETE") {
+      MOCK_RECIPES.splice(index, 1);
+      return mockResponse(204, null);
+    }
   }
 
   if (method === "GET" && route === "/categories/") {
-    return mockResponse(200, {
-      data: MOCK_CATEGORIES
-    });
+    return mockResponse(200, MOCK_CATEGORIES);
+  }
+
+  if (method === "GET" && route === "/tags/") {
+    const search = (params.get("search") || "").toLowerCase();
+    const names = [...new Set(MOCK_RECIPES.flatMap((recipe) => recipe.tags))]
+      .filter((name) => name.includes(search))
+      .sort();
+    return mockResponse(200, mockPage(names.map((name, index) => ({
+      id: index + 1,
+      name
+    })), params));
   }
 
   if (method === "GET" && route === "/ingredients/") {
