@@ -1,9 +1,12 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.mail import send_mail
 from django.db import DataError
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
+from notifications.services import queue_email
 
 from .models import User
 
@@ -34,21 +37,24 @@ def user_from_uid(uid: str) -> User | None:
         return None
 
 
+def frontend_link(page: str, user: User, token: str) -> str:
+    query = urlencode({"uid": encode_uid(user), "token": token})
+    return f"{settings.FRONTEND_URL.rstrip('/')}/{page}?{query}"
+
+
 def send_verification_email(user: User) -> None:
-    send_mail(
-        "Підтвердіть email на Mnyam",
-        f"Код підтвердження: uid={encode_uid(user)} token={email_verification_token.make_token(user)}",
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
+    token = email_verification_token.make_token(user)
+    queue_email(
+        "verify_email", user, {"link": frontend_link("verify-email.html", user, token)}
     )
 
 
 def send_password_reset_email(user: User) -> None:
-    send_mail(
-        "Скидання пароля на Mnyam",
-        f"Код скидання: uid={encode_uid(user)} token={password_reset_token.make_token(user)}",
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
+    token = password_reset_token.make_token(user)
+    queue_email(
+        "password_reset",
+        user,
+        {"link": frontend_link("reset-password.html", user, token)},
     )
 
 
