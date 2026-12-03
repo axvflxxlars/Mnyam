@@ -119,11 +119,16 @@ accountForm.addEventListener("submit", async (event) => {
   try {
     const {
       ok,
+      status: code,
       body
     } = await apiFetch("/auth/me/", {
       method: "PATCH",
       body: changes,
     });
+    if (code === 401) {
+      goToLogin();
+      return;
+    }
     if (!ok) {
       showFieldErrors(accountForm, fieldErrors(body));
       status.textContent = errorMessage(body);
@@ -183,11 +188,13 @@ function renderProfile() {
 }
 
 async function loadProfile() {
-  if (!profileId || !/^\d+$/.test(profileId)) {
-    if (!isLoggedIn()) {
-      goToLogin();
-      return;
-    }
+  // Без id гість не має чий профіль показати, тож пропонуємо увійти й побачити свій.
+  // Неправильний id — це просто неіснуючий користувач, без переходу на вхід
+  if (!profileId) {
+    goToLogin();
+    return;
+  }
+  if (!/^\d+$/.test(profileId)) {
     setStatus("Користувача не знайдено.", true);
     return;
   }

@@ -18,7 +18,11 @@ async function loadFollowing() {
 }
 
 renderHeader();
-if (requireAuth()) {
+// Перевіряємо, що сесія справді жива, а не лише збережений ключ
+ensureLoggedIn().then((loggedIn) => {
+  if (!loggedIn) {
+    return;
+  }
   loadFollowing().catch(() => {});
   createRecipeList({
     grid: document.getElementById("recipes-grid"),
@@ -27,4 +31,8 @@ if (requireAuth()) {
     path: "/feed/",
     emptyText: "Тут поки порожньо. Відкрийте профіль автора й натисніть «Стежити», і його нові рецепти з'являться тут.",
   });
-}
+}).catch(() => {
+  const status = document.getElementById("recipes-status");
+  status.textContent = "Сервер недоступний. Перевірте, чи запущений бекенд.";
+  status.classList.add("error");
+});

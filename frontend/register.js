@@ -3,6 +3,36 @@
 
 const registerForm = document.getElementById("register-form");
 
+// Автоматичний вхід після реєстрації. Помилка тут не перериває реєстрацію:
+// якщо увійти не вдалося, користувач просто увійде сам
+async function logInAfterRegistration(account) {
+  try {
+    const login = await sendRequest("/auth/login/", {
+      method: "POST",
+      body: {
+        username: account.username,
+        password: account.password
+      },
+      anonymous: true,
+    });
+    return login.ok && (await completeLogin(login.body));
+  } catch (error) {
+    return false;
+  }
+}
+
+function showRegistrationDone(email, loggedIn) {
+  renderHeader();
+  setStatus(loggedIn ? "" : "Акаунт створено, але увійти автоматично не вдалося. Увійдіть вручну.");
+  registerForm.hidden = true;
+  document.querySelector(".auth-links").hidden = true;
+  document.getElementById("register-email").textContent = email;
+  document.getElementById("continue-link").href = loggedIn ?
+    nextPage() :
+    `login.html?next=${encodeURIComponent(nextPage())}`;
+  document.getElementById("register-done").hidden = false;
+}
+
 registerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(registerForm);
@@ -45,24 +75,10 @@ registerForm.addEventListener("submit", async (event) => {
       setStatus(errorMessage(body), true);
       return;
     }
-    const login = await sendRequest("/auth/login/", {
-      method: "POST",
-      body: {
-        username: account.username,
-        password: account.password
-      },
-      anonymous: true,
-    });
-    if (login.ok) {
-      await completeLogin(login.body);
-      renderHeader();
-    }
-    setStatus("");
-    registerForm.hidden = true;
-    document.querySelector(".auth-links").hidden = true;
-    document.getElementById("register-email").textContent = body.email;
-    document.getElementById("continue-link").href = login.ok ? nextPage() : "login.html";
-    document.getElementById("register-done").hidden = false;
+    // Акаунт уже створено: що б не сталося з автоматичним входом, показуємо
+    // успіх, а не помилку, інакше повторна відправка впаде на зайнятому імені
+    const loggedIn = await logInAfterRegistration(account);
+    showRegistrationDone(body.email, loggedIn);
   } catch (error) {
     setStatus("Сервер недоступний. Спробуйте ще раз.", true);
   } finally {

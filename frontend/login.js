@@ -40,7 +40,10 @@ loginForm.addEventListener("submit", async (event) => {
       setStatus(status === 401 ? "Неправильне ім'я користувача або пароль." : errorMessage(body), true);
       return;
     }
-    await completeLogin(body);
+    if (!(await completeLogin(body))) {
+      setStatus("Не вдалося завантажити профіль. Спробуйте увійти ще раз.", true);
+      return;
+    }
     location.replace(nextPage());
   } catch (error) {
     setStatus("Сервер недоступний. Спробуйте ще раз.", true);

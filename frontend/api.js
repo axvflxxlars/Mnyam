@@ -285,6 +285,9 @@ function setStatus(text, isError = false) {
 
 // Нова сторінка з'являється в меню, коли її додають у цей список.
 // Третій елемент: true, якщо посилання показуємо лише авторизованим.
+// Сторінки входу й реєстрації та сторінки з посилань у листах
+const AUTH_PAGES = ["login.html", "register.html", "verify-email.html", "reset-password.html"];
+
 const NAV_LINKS = [
   ["index.html", "Каталог", false],
   ["feed.html", "Стрічка", true],
@@ -370,7 +373,9 @@ function renderHeader() {
     account.append(name, logoutButton);
   } else {
     // На сторінках входу й реєстрації зберігаємо вже наявний ?next=
-    const isAuthPage = page === "login.html" || page === "register.html";
+    // На сторінках входу, реєстрації й сторінках з посилань у листах зберігаємо
+    // наявний ?next=, а не ведемо назад на саму цю сторінку
+    const isAuthPage = AUTH_PAGES.includes(page);
     const next = encodeURIComponent(isAuthPage ? nextPage() : currentPage());
 
     const loginLink = document.createElement("a");
@@ -531,17 +536,25 @@ function createRecipeCard(recipe) {
 
 // ---------- Вхід ----------
 
-// Після успішного входу: зберігаємо токени й профіль з GET /auth/me/
+// Після успішного входу: зберігаємо токени й профіль з GET /auth/me/.
+// Якщо профіль отримати не вдалося, вхід не вважається завершеним: токени
+// прибираємо, щоб не лишити користувача напівавторизованим. Повертає true або false.
 async function completeLogin(tokens) {
   saveTokens(tokens);
-  const {
-    ok,
-    body
-  } = await apiFetch("/auth/me/");
-  if (ok) {
-    saveUser(body);
+  try {
+    const {
+      ok,
+      body
+    } = await apiFetch("/auth/me/");
+    if (ok) {
+      saveUser(body);
+      return true;
+    }
+  } catch (error) {
+    // Обробляємо так само, як невдалу відповідь
   }
-  return ok;
+  clearAuth();
+  return false;
 }
 
 // ---------- Списки рецептів з кнопкою «Показати ще» ----------
