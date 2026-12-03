@@ -470,52 +470,93 @@ class Command(BaseCommand):
         parser.add_argument(
             "--password",
             default=DEFAULT_PASSWORD,
-            help=f"Пароль демо-користувачів (за замовчуванням {DEFAULT_PASSWORD}).",
+            help=(
+                "Пароль нових демо-користувачів (за замовчуванням "
+                f"{DEFAULT_PASSWORD}). Паролі наявних не змінюються."
+            ),
         )
 
     @transaction.atomic
     def handle(self, *args, **options):
         call_command("load_reference_data", stdout=self.stdout)
+        # Довідники одним запитом, а не запитом на кожен інгредієнт
+        self.categories = {item.name: item for item in Category.objects.all()}
+        self.ingredients = {item.name: item for item in Ingredient.objects.all()}
 
-        users = {name: self._user(name, options["password"]) for name in AUTHORS}
+        users, new_users = self._users(options["password"])
         now = timezone.now()
         recipes = {}
         for index, data in enumerate(RECIPES):
-            recipe = self._recipe(users, data, now - timedelta(days=index))
+            recipe, _ = self._recipe(users, data, now - timedelta(days=index))
             recipes[recipe.title] = recipe
-        hidden = self._recipe(users, HIDDEN_RECIPE, now - timedelta(hours=1))
-        Recipe.objects.filter(pk=hidden.pk).update(status=Recipe.Status.HIDDEN)
+        hidden, created = self._recipe(users, HIDDEN_RECIPE, now - timedelta(hours=1))
+        # Ховаємо лише щойно створений рецепт: якщо адмін його вже опублікував,
+        # повторний запуск це рішення не скасовує
+        if created:
+            Recipe.objects.filter(pk=hidden.pk).update(status=Recipe.Status.HIDDEN)
 
-        for follower, author in FOLLOWS:
-            Follow.objects.get_or_create(follower=users[follower], author=users[author])
-        for title, names in LIKES.items():
-            for name in names:
-                Like.objects.get_or_create(recipe=recipes[title], user=users[name])
-        for name, title in FAVORITES:
-            Favorite.objects.get_or_create(recipe=recipes[title], user=users[name])
-        for title, name, text in COMMENTS:
-            Comment.objects.get_or_create(
-                recipe=recipes[title], author=users[name], text=text
+        # ignore_conflicts: наявні записи пропускаються завдяки унікальності в базі
+        Follow.objects.bulk_create(
+            [Follow(follower=users[a], author=users[b]) for a, b in FOLLOWS],
+            ignore_conflicts=True,
+        )
+        Like.objects.bulk_create(
+            [
+                Like(recipe=recipes[title], user=users[name])
+                for title, names in LIKES.items()
+                for name in names
+            ],
+            ignore_conflicts=True,
+        )
+        Favorite.objects.bulk_create(
+            [
+                Favorite(recipe=recipes[title], user=users[name])
+                for name, title in FAVORITES
+            ],
+            ignore_conflicts=True,
+        )
+        # У коментарів унікальності немає, тож пропускаємо вже наявні вручну.
+        # exists() не падає, навіть якщо такий коментар уже є кілька разів
+        existing = set(
+            Comment.objects.filter(recipe__in=recipes.values()).values_list(
+                "recipe_id", "author_id", "text"
             )
+        )
+        Comment.objects.bulk_create(
+            [
+                Comment(recipe=recipes[title], author=users[name], text=text)
+                for title, name, text in COMMENTS
+                if (recipes[title].pk, users[name].pk, text) not in existing
+            ]
+        )
 
+        if new_users:
+            password_note = (
+                f"Пароль нових демо-користувачів ({', '.join(new_users)}): "
+                f"{options['password']}"
+            )
+        else:
+            password_note = "Усі демо-користувачі вже були, їхні паролі не змінено."
         self.stdout.write(
             f"Демо-дані готові: авторів {len(users)}, рецептів {len(recipes) + 1} "
-            f"(1 прихований). Пароль усіх демо-користувачів: {options['password']}"
+            f"(1 прихований). {password_note}"
         )
 
     @staticmethod
-    def _user(username, password):
-        user, created = User.objects.get_or_create(
-            username=username,
-            defaults={"email": f"{username}@example.com", "email_verified": True},
-        )
-        if created:
+    def _users(password):
+        users = {
+            user.username: user for user in User.objects.filter(username__in=AUTHORS)
+        }
+        new_users = [name for name in AUTHORS if name not in users]
+        for name in new_users:
+            user = User(username=name, email=f"{name}@example.com", email_verified=True)
             user.set_password(password)
-            user.save(update_fields=["password"])
-        return user
+            user.save()
+            users[name] = user
+        return users, new_users
 
-    @staticmethod
-    def _recipe(users, data, created_at):
+    def _recipe(self, users, data, created_at):
+        """Повертає (рецепт, чи щойно створений)."""
         (
             author,
             title,
@@ -530,12 +571,12 @@ class Command(BaseCommand):
         ) = data
         existing = Recipe.objects.filter(author=users[author], title=title).first()
         if existing:
-            return existing
+            return existing, False
 
         recipe = Recipe.objects.create(
             author=users[author],
             title=title,
-            category=Category.objects.get(name=category),
+            category=self.categories[category],
             cooking_time=minutes,
             difficulty=difficulty,
             servings=servings,
@@ -547,7 +588,7 @@ class Command(BaseCommand):
         RecipeIngredient.objects.bulk_create(
             RecipeIngredient(
                 recipe=recipe,
-                ingredient=Ingredient.objects.get(name=name),
+                ingredient=self.ingredients[name],
                 amount=Decimal(amount),
                 unit=unit,
             )
@@ -558,4 +599,4 @@ class Command(BaseCommand):
             for number, text in enumerate(steps, start=1)
         )
         recipe.tags.set(Tag.objects.get_or_create(name=name)[0] for name in tags)
-        return recipe
+        return recipe, True

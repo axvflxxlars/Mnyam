@@ -40,6 +40,48 @@ def test_command_creates_demo_content():
 
 
 @pytest.mark.django_db
+def test_rerun_survives_duplicate_comment():
+    run_command()
+    comment = Comment.objects.first()
+    Comment.objects.create(
+        recipe=comment.recipe, author=comment.author, text=comment.text
+    )
+
+    run_command()
+
+    assert Comment.objects.count() == len(COMMENTS) + 1
+
+
+@pytest.mark.django_db
+def test_rerun_keeps_recipe_published_by_moderator():
+    run_command()
+    hidden = Recipe.objects.get(status="hidden")
+    Recipe.objects.filter(pk=hidden.pk).update(status="published")
+
+    run_command()
+
+    hidden.refresh_from_db()
+    assert hidden.status == "published"
+
+
+@pytest.mark.django_db
+def test_rerun_reports_that_passwords_are_unchanged():
+    run_command()
+
+    output = run_command("--password", "Inshyi2026!")
+
+    assert "Inshyi2026!" not in output
+    assert "паролі не змінено" in output
+    assert User.objects.get(username=AUTHORS[0]).check_password(DEFAULT_PASSWORD)
+
+
+@pytest.mark.django_db
+def test_command_uses_few_queries(django_assert_max_num_queries):
+    with django_assert_max_num_queries(200):
+        run_command()
+
+
+@pytest.mark.django_db
 def test_demo_recipes_have_ingredients_steps_and_different_dates():
     run_command()
 
