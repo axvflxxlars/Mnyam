@@ -61,6 +61,34 @@ function isLoggedIn() {
   return getRefreshToken() !== null;
 }
 
+// ---------- Чернетки ----------
+
+// sessionStorage може бути недоступним (приватний режим, вимкнене сховище,
+// переповнення). Тоді чернетки просто не зберігаються, а сторінка працює далі.
+function draftGet(key) {
+  try {
+    return sessionStorage.getItem(key);
+  } catch (error) {
+    return null;
+  }
+}
+
+function draftSet(key, value) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch (error) {
+    // Без чернетки, але без помилки
+  }
+}
+
+function draftRemove(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch (error) {
+    // Нічого видаляти
+  }
+}
+
 // ---------- Перенаправлення ----------
 
 // Поточна сторінка разом з параметрами, наприклад "recipe.html?id=1"
@@ -178,6 +206,7 @@ function buildRequest(options) {
 async function sendRequest(path, options = {}) {
   const request = buildRequest(options);
   if (USE_MOCK) {
+    await loadMock();
     return mockFetch(path, request);
   }
 
@@ -187,6 +216,23 @@ async function sendRequest(path, options = {}) {
     status: response.status,
     body: await readBody(response),
   };
+}
+
+// mock.js з тестовими даними підвантажується лише в режимі USE_MOCK,
+// тож зі справжнім API сторінки його не завантажують
+let mockScript = null;
+
+function loadMock() {
+  if (!mockScript) {
+    mockScript = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "mock.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("mock.js не завантажився"));
+      document.head.append(script);
+    });
+  }
+  return mockScript;
 }
 
 // Тіло відповіді: JSON від API або, якщо сервер повернув щось інше
@@ -283,11 +329,11 @@ function setStatus(text, isError = false) {
 
 // ---------- Шапка сайту ----------
 
-// Нова сторінка з'являється в меню, коли її додають у цей список.
-// Третій елемент: true, якщо посилання показуємо лише авторизованим.
 // Сторінки входу й реєстрації та сторінки з посилань у листах
 const AUTH_PAGES = ["login.html", "register.html", "verify-email.html", "reset-password.html"];
 
+// Нова сторінка з'являється в меню, коли її додають у цей список.
+// Третій елемент: true, якщо посилання показуємо лише авторизованим.
 const NAV_LINKS = [
   ["index.html", "Каталог", false],
   ["feed.html", "Стрічка", true],
@@ -372,7 +418,6 @@ function renderHeader() {
 
     account.append(name, logoutButton);
   } else {
-    // На сторінках входу й реєстрації зберігаємо вже наявний ?next=
     // На сторінках входу, реєстрації й сторінках з посилань у листах зберігаємо
     // наявний ?next=, а не ведемо назад на саму цю сторінку
     const isAuthPage = AUTH_PAGES.includes(page);

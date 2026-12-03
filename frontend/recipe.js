@@ -275,31 +275,41 @@ function createComment(comment) {
 // береться з першої сторінки цілком, тож після додавання чи видалення
 // коментаря нічого не пропускається й не дублюється, а порядок не ламається.
 async function loadComments(count) {
-  const limit = Math.min(Math.max(count, COMMENTS_PER_PAGE), COMMENTS_MAX);
+  const wanted = Math.max(count, COMMENTS_PER_PAGE);
   commentsMore.disabled = true;
   try {
-    const {
-      ok,
-      body
-    } = await apiFetch(`/recipes/${recipeId}/comments/?page=1&limit=${limit}`);
-    if (!ok) {
-      commentsStatus.textContent = errorMessage(body, "Не вдалося завантажити коментарі.");
-      commentsStatus.classList.add("error");
-      return;
+    // API віддає до COMMENTS_MAX за запит, тож довший список збираємо
+    // з кількох повних сторінок по COMMENTS_MAX
+    const comments = [];
+    let page = 1;
+    let total = 0;
+    while (comments.length < wanted) {
+      const limit = Math.min(wanted - comments.length, COMMENTS_MAX);
+      const pageLimit = page === 1 ? limit : COMMENTS_MAX;
+      const {
+        ok,
+        body
+      } = await apiFetch(`/recipes/${recipeId}/comments/?page=${page}&limit=${pageLimit}`);
+      if (!ok) {
+        commentsStatus.textContent = errorMessage(body, "Не вдалося завантажити коментарі.");
+        commentsStatus.classList.add("error");
+        return;
+      }
+      total = body.total;
+      comments.push(...body.data);
+      if (body.data.length < pageLimit || comments.length >= total) {
+        break;
+      }
+      page += 1;
     }
-    commentsTotal = body.total;
-    commentsShown = body.data.length;
-    commentsList.replaceChildren(...body.data.map(createComment));
+    const visible = comments.slice(0, wanted);
+    commentsTotal = total;
+    commentsShown = visible.length;
+    commentsList.replaceChildren(...visible.map(createComment));
     commentsStatus.classList.remove("error");
-    if (commentsTotal === 0) {
-      commentsStatus.textContent = "Коментарів ще немає. Будьте першими!";
-    } else if (commentsShown < commentsTotal && limit === COMMENTS_MAX) {
-      commentsStatus.textContent = `Показано перші ${COMMENTS_MAX} коментарів.`;
-    } else {
-      commentsStatus.textContent = "";
-    }
+    commentsStatus.textContent = commentsTotal === 0 ? "Коментарів ще немає. Будьте першими!" : "";
     updateCommentsCount();
-    commentsMore.hidden = commentsShown >= commentsTotal || limit === COMMENTS_MAX;
+    commentsMore.hidden = commentsShown >= commentsTotal;
   } catch (error) {
     commentsStatus.textContent = "Сервер недоступний. Коментарі не завантажилися.";
     commentsStatus.classList.add("error");
@@ -344,7 +354,7 @@ commentsMore.addEventListener("click", () => loadComments(commentsShown + COMMEN
 function saveCommentDraft() {
   const text = commentForm.elements.text.value;
   if (text.trim()) {
-    sessionStorage.setItem(COMMENT_DRAFT_KEY, text);
+    draftSet(COMMENT_DRAFT_KEY, text);
   }
 }
 
@@ -385,7 +395,7 @@ commentForm.addEventListener("submit", async (event) => {
     }
     showFieldErrors(commentForm, {});
     textarea.value = "";
-    sessionStorage.removeItem(COMMENT_DRAFT_KEY);
+    draftRemove(COMMENT_DRAFT_KEY);
     // Новий коментар найновіший, тож показуємо список до самого кінця
     await loadComments(commentsTotal + 1);
   } catch (error) {
@@ -406,7 +416,7 @@ function setupCommentForm() {
   document.getElementById("comment-login").hidden = loggedIn;
   document.getElementById("comment-login-link").href =
     `login.html?next=${encodeURIComponent(currentPage())}`;
-  const draft = sessionStorage.getItem(COMMENT_DRAFT_KEY);
+  const draft = draftGet(COMMENT_DRAFT_KEY);
   if (loggedIn && draft && !commentForm.elements.text.value) {
     commentForm.elements.text.value = draft;
   }
@@ -417,6 +427,9 @@ function setupCommentForm() {
 window.addEventListener("auth-changed", () => {
   setupCommentForm();
   document.getElementById("owner-actions").hidden = true;
+  // Гість не може мати лайк чи рецепт в обраному
+  setLiked(false);
+  setFavorited(false);
   if (commentsShown > 0) {
     loadComments(commentsShown);
   }
