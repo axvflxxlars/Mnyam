@@ -1,4 +1,28 @@
-# uv project: dependencies for the API, pinned in uv.lock.
+[project]
+name = "mnyam"
+version = "0.1.0"
+description = "Mnyam: structured recipe catalogue API"
+requires-python = ">=3.12"
+dependencies = [
+    "django",
+    "djangorestframework",
+    "djangorestframework-simplejwt",
+    "django-cors-headers",
+    "drf-spectacular",
+    "python-dotenv",
+    "psycopg[binary]",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-django",
+    "coverage",
+    "ruff",
+    "djlint",
+    "cssbeautifier",
+    "jsbeautifier",
+]
 
 [tool.ruff]
 line-length = 88
