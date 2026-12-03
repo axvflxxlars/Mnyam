@@ -26,9 +26,14 @@ function getRefreshToken() {
   return localStorage.getItem(REFRESH_KEY);
 }
 
+// Якщо в localStorage зіпсований запис, вважаємо, що даних користувача немає
 function getUser() {
-  const raw = localStorage.getItem(USER_KEY);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY));
+  } catch (error) {
+    localStorage.removeItem(USER_KEY);
+    return null;
+  }
 }
 
 // POST /auth/login/ повертає лише токени, тому дані користувача
@@ -82,6 +87,29 @@ function requireAuth() {
   if (!isLoggedIn()) {
     goToLogin();
     return false;
+  }
+  return true;
+}
+
+// Для сторінок, яким потрібен робочий вхід, а не лише збережений ключ:
+// перевіряє сесію через GET /auth/me/ і оновлює збережені дані користувача.
+// Якщо сесія прострочена, виходить з акаунта й відправляє на вхід.
+async function ensureLoggedIn() {
+  if (!requireAuth()) {
+    return false;
+  }
+  const {
+    ok,
+    status,
+    body
+  } = await apiFetch("/auth/me/");
+  if (status === 401) {
+    clearAuth();
+    goToLogin();
+    return false;
+  }
+  if (ok) {
+    saveUser(body);
   }
   return true;
 }
@@ -152,13 +180,32 @@ async function sendRequest(path, options = {}) {
   }
 
   const response = await fetch(`${API_URL}${path}`, request);
-  const body = response.status === 204 ? null : await response.json();
   return {
     ok: response.ok,
     status: response.status,
-    body
+    body: await readBody(response),
   };
 }
+
+// Тіло відповіді: JSON від API або, якщо сервер повернув щось інше
+// (HTML-сторінку помилки 500, порожню відповідь), об'єкт з текстом помилки
+async function readBody(response) {
+  if (response.status === 204) {
+    return null;
+  }
+  const type = response.headers.get("Content-Type") || "";
+  if (type.includes("application/json")) {
+    try {
+      return await response.json();
+    } catch (error) {
+      // Некоректний JSON обробляємо так само, як відповідь без JSON
+    }
+  }
+  return {
+    error: `Сервер відповів з помилкою ${response.status}. Спробуйте пізніше.`
+  };
+}
+
 
 // Обгортка для всіх запитів сторінок. Якщо сервер відповів 401
 // (access-токен прострочений), оновлює токен і повторює запит. Якщо оновити

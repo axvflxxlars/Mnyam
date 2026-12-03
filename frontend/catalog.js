@@ -126,14 +126,8 @@ async function renderPage() {
 
   if (Object.keys(filters).length === 0) {
     for (const [title, params, moreHref] of SECTIONS) {
-      const target = createSection(title, moreHref);
-      fillSection(target, params, "Поки що тут порожньо.").then((body) => {
-        // Добірку, яку сервер ще не вміє віддати (наприклад, популярні до
-        // появи лайків), просто ховаємо, щоб головна не показувала помилку
-        if (!body) {
-          target.status.closest(".section").hidden = true;
-        }
-      });
+      // Якщо сервер повернув помилку, добірка лишається з повідомленням про неї
+      fillSection(createSection(title, moreHref), params, "Поки що тут порожньо.");
     }
     return;
   }
