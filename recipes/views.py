@@ -2,7 +2,7 @@
 import logging
 
 from django.contrib.auth import get_user_model
-from django.db.models import Count
+from django.db.models import Count, Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -83,6 +83,20 @@ def paginate(request, queryset, serializer_class):
     }
 
 
+def text_search(field, text):
+    """Умова «поле містить текст» без різниці великих і малих літер.
+
+    SQLite ігнорує регістр лише для латиниці, тож «бур» не знайшов би «Буряк».
+    Тому шукаємо ще й варіанти тексту з малої, з великої літери й великими
+    літерами. На PostgreSQL icontains і так працює для кирилиці.
+    """
+    variants = {text, text.lower(), text.capitalize(), text.upper()}
+    condition = Q()
+    for variant in variants:
+        condition |= Q(**{f"{field}__icontains": variant})
+    return condition
+
+
 def recipe_queryset():
     return Recipe.objects.select_related("category", "author").annotate(
         likes_count=Count("likes", distinct=True),
@@ -95,7 +109,7 @@ def filter_recipes(request, queryset, ignore=()):
 
     search = params.get("search")
     if search:
-        queryset = queryset.filter(title__icontains=search)
+        queryset = queryset.filter(text_search("title", search))
 
     category_id = int_param(request, "category")
     if category_id:
@@ -266,7 +280,7 @@ class IngredientListView(APIView):
         ingredients = Ingredient.objects.all()
         search = request.query_params.get("search")
         if search:
-            ingredients = ingredients.filter(name__icontains=search)
+            ingredients = ingredients.filter(text_search("name", search))
         return Response(paginate(request, ingredients, IngredientSerializer))
 
 
@@ -283,7 +297,7 @@ class TagListView(APIView):
         tags = Tag.objects.all()
         search = request.query_params.get("search")
         if search:
-            tags = tags.filter(name__icontains=search)
+            tags = tags.filter(text_search("name", search))
         return Response(paginate(request, tags, TagSerializer))
 
 

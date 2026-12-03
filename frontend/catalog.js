@@ -1,6 +1,6 @@
 // Головна сторінка й каталог: доступні всім, навіть без входу.
 // Без параметрів показує добірки (нові, популярні, швидкі). З параметрами
-// ?search=, ?category=, ?sort=, ?max_time= показує один список результатів.
+// ?search=, ?category=, ?tag=, ?sort=, ?max_time= показує один список результатів.
 
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search");
@@ -8,7 +8,7 @@ const categoriesNav = document.getElementById("categories");
 const main = document.getElementById("main");
 
 // Параметри каталогу, які беремо з адреси сторінки
-const FILTER_KEYS = ["search", "category", "sort", "max_time"];
+const FILTER_KEYS = ["search", "category", "tag", "sort", "max_time"];
 
 // Добірки на головній: заголовок, параметри запиту, посилання «Усі»
 const SECTIONS = [
@@ -99,6 +99,9 @@ function resultsTitle(filters) {
   if (filters.search) {
     return `Результати пошуку «${filters.search}»`;
   }
+  if (filters.tag) {
+    return `Тег «${filters.tag}»`;
+  }
   if (filters.category) {
     const category = categories.find((item) => String(item.id) === filters.category);
     return category ? category.name : "Категорія";
@@ -123,6 +126,7 @@ async function renderPage() {
 
   if (Object.keys(filters).length === 0) {
     for (const [title, params, moreHref] of SECTIONS) {
+      // Якщо сервер повернув помилку, добірка лишається з повідомленням про неї
       fillSection(createSection(title, moreHref), params, "Поки що тут порожньо.");
     }
     return;
@@ -160,8 +164,7 @@ async function loadCategories() {
       body
     } = await apiFetch("/categories/");
     if (ok) {
-      // GET /categories/ повертає масив; формат { data } підтримує mock.js
-      categories = Array.isArray(body) ? body : body.data;
+      categories = categoryList(body);
     }
   } catch (error) {
     // Без категорій сторінка працює далі, просто без швидких посилань

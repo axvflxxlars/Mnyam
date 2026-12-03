@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новий рецепт — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container form-page">
+      <h1 id="form-title">Новий рецепт</h1>
+      <p id="status" class="status"></p>
+      <form id="recipe-form" class="form recipe-form" novalidate hidden>
+        <section class="card">
+          <h2>Основне</h2>
+          <label>
+            Назва
+            <input name="title" maxlength="200" required>
+          </label>
+          <p class="field-error" data-for="title"></p>
+          <label>
+            Короткий опис
+            <textarea name="description" rows="3"></textarea>
+          </label>
+          <p class="field-error" data-for="description"></p>
+          <div class="form-grid">
+            <div>
+              <label>
+                Категорія
+                <select name="category_id" required>
+                  <option value="">Оберіть категорію</option>
+                </select>
+              </label>
+              <p class="field-error" data-for="category_id"></p>
+            </div>
+            <div>
+              <label>
+                Складність
+                <select name="difficulty">
+                  <option value="easy">Легко</option>
+                  <option value="medium">Середньо</option>
+                  <option value="hard">Складно</option>
+                </select>
+              </label>
+              <p class="field-error" data-for="difficulty"></p>
+            </div>
+            <div>
+              <label>
+                Час, хвилин
+                <input name="cooking_time" type="number" min="1" step="1" required>
+              </label>
+              <p class="field-error" data-for="cooking_time"></p>
+            </div>
+            <div>
+              <label>
+                Порцій
+                <input name="servings" type="number" min="1" step="1" value="2" required>
+              </label>
+              <p class="field-error" data-for="servings"></p>
+            </div>
+          </div>
+          <label>
+            Посилання на фото
+            <input name="image_url" type="url" placeholder="https://...">
+          </label>
+          <p class="field-error" data-for="image_url"></p>
+          <label>
+            Теги
+            <input name="tags" placeholder="Наприклад: обід, швидко, вегетаріанське">
+          </label>
+          <p class="hint">Через кому. Новий тег створиться автоматично.</p>
+          <p class="field-error" data-for="tags"></p>
+        </section>
+        <section class="card">
+          <h2>Інгредієнти</h2>
+          <p class="hint">Почніть вводити назву й оберіть інгредієнт зі списку.</p>
+          <div id="ingredient-rows" class="rows"></div>
+          <button id="add-ingredient" type="button" class="outline">+ Інгредієнт</button>
+          <p class="field-error" data-for="ingredients"></p>
+        </section>
+        <section class="card">
+          <h2>Кроки</h2>
+          <ol id="step-rows" class="rows step-rows">
+          </ol>
+          <button id="add-step" type="button" class="outline">+ Крок</button>
+          <p class="field-error" data-for="steps"></p>
+        </section>
+        <div class="form-actions">
+          <button id="submit-button" type="submit">Опублікувати</button>
+          <a id="cancel-link" class="button outline" href="index.html">Скасувати</a>
+        </div>
+      </form>
+      <datalist id="ingredient-options"></datalist>
+      <datalist id="unit-options">
+        <option value="г"></option>
+        <option value="кг"></option>
+        <option value="мл"></option>
+        <option value="л"></option>
+        <option value="шт"></option>
+        <option value="ст. л."></option>
+        <option value="ч. л."></option>
+        <option value="склянка"></option>
+        <option value="дрібка"></option>
+      </datalist>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="recipe-form.js"></script>
+  </body>
+</html>
