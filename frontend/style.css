@@ -756,6 +756,129 @@ button:disabled {
   opacity: 0.6;
 }
 
+/* ---------- Лайк, обране, коментарі ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.social-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.toggle-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.toggle-count {
+  padding: 1px 8px;
+  font-size: 13px;
+  background: var(--cream);
+  border-radius: 999px;
+}
+
+.toggle.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle.active .toggle-count {
+  color: var(--ink);
+}
+
+.toggle.active:hover {
+  background: #bf5226;
+  border-color: #bf5226;
+}
+
+.comments {
+  max-width: 760px;
+  margin-top: 56px;
+}
+
+.comments h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+}
+
+.count {
+  font-family: var(--sans);
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.comment-form {
+  margin-bottom: 24px;
+}
+
+.comment-form textarea {
+  margin-top: 0;
+}
+
+.comment-form button[type="submit"] {
+  margin-top: 10px;
+}
+
+.comments-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.comment p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.comment-head time {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.link-button {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--error);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+  background: none;
+}
+
 /* ---------- Вузькі екрани ---------- */
 
 @media (max-width: 720px) {

@@ -51,6 +51,8 @@ function clearAuth() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
+  // Сторінки, які показують щось лише після входу, оновлюються за цією подією
+  window.dispatchEvent(new Event("auth-changed"));
 }
 
 // Вважаємо користувача авторизованим, поки в нього є refresh-токен.

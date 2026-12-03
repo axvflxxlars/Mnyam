@@ -31,6 +31,23 @@
             <div id="recipe-author"></div>
             <ul id="recipe-tags" class="tags">
             </ul>
+            <div class="social-actions">
+              <button id="like-button"
+                      type="button"
+                      class="outline toggle"
+                      aria-pressed="false">
+                <span class="toggle-icon" aria-hidden="true">♡</span>
+                <span id="like-label">Подобається</span>
+                <span id="like-count" class="toggle-count">0</span>
+              </button>
+              <button id="favorite-button"
+                      type="button"
+                      class="outline toggle"
+                      aria-pressed="false">
+                <span class="toggle-icon" aria-hidden="true">☆</span>
+                <span id="favorite-label">В обране</span>
+              </button>
+            </div>
             <div id="owner-actions" class="owner-actions" hidden>
               <a id="edit-link" class="button outline">Редагувати</a>
               <button id="delete-button" type="button" class="danger">Видалити</button>
@@ -51,6 +68,26 @@
             </ol>
           </section>
         </div>
+        <section id="comments" class="comments">
+          <h2>Коментарі <span id="comments-count" class="count"></span></h2>
+          <form id="comment-form" class="form comment-form" novalidate hidden>
+            <label for="comment-text" class="visually-hidden">Ваш коментар</label>
+            <textarea id="comment-text"
+                      name="text"
+                      rows="3"
+                      maxlength="2000"
+                      placeholder="Поділіться враженнями або порадою"></textarea>
+            <p class="field-error" data-for="text"></p>
+            <button type="submit">Надіслати</button>
+          </form>
+          <p id="comment-login" class="hint" hidden>
+            <a id="comment-login-link" href="login.html">Увійдіть</a>, щоб залишити коментар.
+          </p>
+          <p id="comments-status" class="status"></p>
+          <ul id="comments-list" class="comments-list">
+          </ul>
+          <button id="comments-more" type="button" class="outline" hidden>Показати ще</button>
+        </section>
       </article>
     </main>
     <script src="mock.js"></script>
