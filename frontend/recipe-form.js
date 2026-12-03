@@ -20,44 +20,58 @@ function rememberIngredients(items) {
   }
 }
 
-let searchTimer = null;
 let lastSearch = 0;
 
-// Підказки для поля інгредієнта: шукаємо на сервері за введеним текстом
-function suggestIngredients(text) {
-  clearTimeout(searchTimer);
-  const query = text.trim();
+async function searchIngredients(query) {
+  const params = new URLSearchParams({
+    search: query,
+    limit: "20"
+  });
+  const {
+    ok,
+    body
+  } = await apiFetch(`/ingredients/?${params}`);
+  if (!ok) {
+    return [];
+  }
+  rememberIngredients(body.data);
+  return body.data;
+}
+
+// Підказки для поля інгредієнта. У кожного поля свій таймер, тож введення
+// в сусідньому рядку не скасовує пошук для цього
+function suggestIngredients(input) {
+  clearTimeout(input.searchTimer);
+  const query = input.value.trim();
   if (!query) {
     return;
   }
-  searchTimer = setTimeout(async () => {
+  input.searchTimer = setTimeout(async () => {
     const searchId = ++lastSearch;
     try {
-      const params = new URLSearchParams({
-        search: query,
-        limit: "10"
-      });
-      const {
-        ok,
-        body
-      } = await apiFetch(`/ingredients/?${params}`);
-      if (!ok || searchId !== lastSearch) {
-        return;
+      const found = await searchIngredients(query);
+      // Список підказок спільний, тож показуємо лише відповідь на останнє введення
+      if (searchId === lastSearch) {
+        ingredientOptions.replaceChildren(...found.map((item) => {
+          const option = document.createElement("option");
+          option.value = item.name;
+          return option;
+        }));
       }
-      rememberIngredients(body.data);
-      ingredientOptions.replaceChildren(...body.data.map((item) => {
-        const option = document.createElement("option");
-        option.value = item.name;
-        return option;
-      }));
     } catch (error) {
       // Без підказок форма працює далі
     }
   }, 250);
 }
 
-function ingredientIdFor(name) {
-  return knownIngredients.get(name.trim().toLowerCase());
+// id інгредієнта за назвою. Якщо назви ще немає серед підказок (наприклад,
+// її вставили з буфера), шукаємо її на сервері перед збереженням
+async function ingredientIdFor(name) {
+  const key = name.trim().toLowerCase();
+  if (!knownIngredients.has(key)) {
+    await searchIngredients(name.trim());
+  }
+  return knownIngredients.get(key);
 }
 
 function createRemoveButton(label, onRemove) {
@@ -83,7 +97,7 @@ function addIngredientRow(item = {}) {
   name.value = item.name || "";
   name.addEventListener("input", () => {
     name.classList.remove("invalid");
-    suggestIngredients(name.value);
+    suggestIngredients(name);
   });
 
   const amount = document.createElement("input");
@@ -143,8 +157,8 @@ function addStepRow(text = "") {
 
 // ---------- Збирання й надсилання ----------
 
-// Перевірки, які можна зробити без сервера. Повертає помилки у форматі details.
-function collectRecipe() {
+// Перевірки перед надсиланням. Повертає помилки у форматі details.
+async function collectRecipe() {
   const data = new FormData(form);
   const errors = {};
 
@@ -157,7 +171,7 @@ function collectRecipe() {
     if (!name && !amount && !unit) {
       continue;
     }
-    const id = ingredientIdFor(name);
+    const id = name ? await ingredientIdFor(name) : null;
     if (!id) {
       nameInput.classList.add("invalid");
       errors.ingredients = [`Інгредієнта «${name || "без назви"}» немає в списку. Оберіть його з підказок.`];
@@ -228,10 +242,12 @@ function readableErrors(details) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  submitButton.disabled = true;
   const {
     recipe,
     errors
-  } = collectRecipe();
+  } = await collectRecipe();
+  submitButton.disabled = false;
   showFieldErrors(form, errors);
   if (Object.keys(errors).length > 0) {
     setStatus("Перевірте позначені поля.", true);
@@ -250,6 +266,8 @@ form.addEventListener("submit", async (event) => {
       body: recipe,
     });
     if (status === 401) {
+      // Сесія закінчилася: зберігаємо введене, щоб після входу нічого не втратити
+      saveDraft();
       goToLogin();
       return;
     }
@@ -261,6 +279,7 @@ form.addEventListener("submit", async (event) => {
       submitButton.disabled = false;
       return;
     }
+    sessionStorage.removeItem(DRAFT_KEY);
     location.href = `recipe.html?id=${body.id}`;
   } catch (error) {
     setStatus("Сервер недоступний. Спробуйте ще раз.", true);
@@ -275,6 +294,52 @@ document.getElementById("add-ingredient").addEventListener("click", () => {
 document.getElementById("add-step").addEventListener("click", () => {
   addStepRow().focus();
 });
+
+// ---------- Чернетка ----------
+
+// Окрема чернетка для нового рецепта й для кожного редагованого
+const DRAFT_KEY = `recipe-draft:${editId || "new"}`;
+const DRAFT_FIELDS = ["title", "description", "category_id", "difficulty", "cooking_time", "servings", "image_url", "tags"];
+
+function saveDraft() {
+  const fields = {};
+  for (const name of DRAFT_FIELDS) {
+    fields[name] = form.elements[name].value;
+  }
+  const ingredients = [...ingredientRows.querySelectorAll(".ingredient-row")].map((row) => ({
+    name: row.querySelector(".ingredient-name").value,
+    amount: row.querySelector(".ingredient-amount").value,
+    unit: row.querySelector(".ingredient-unit").value,
+  }));
+  const steps = [...stepRows.querySelectorAll("textarea")].map((textarea) => textarea.value);
+  sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+    fields,
+    ingredients,
+    steps
+  }));
+}
+
+// Повертає true, якщо чернетку знайдено й підставлено у форму
+function restoreDraft() {
+  let draft = null;
+  try {
+    draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+  } catch (error) {
+    draft = null;
+  }
+  sessionStorage.removeItem(DRAFT_KEY);
+  if (!draft) {
+    return false;
+  }
+  for (const name of DRAFT_FIELDS) {
+    form.elements[name].value = draft.fields[name] || "";
+  }
+  ingredientRows.replaceChildren();
+  stepRows.replaceChildren();
+  draft.ingredients.forEach(addIngredientRow);
+  draft.steps.forEach((text) => addStepRow(text));
+  return true;
+}
 
 // ---------- Завантаження ----------
 
@@ -340,15 +405,18 @@ async function loadRecipe() {
 
 async function init() {
   renderHeader();
-  if (!requireAuth()) {
-    return;
-  }
   if (editId !== null && !/^\d+$/.test(editId)) {
     setStatus("Рецепт не знайдено.", true);
     return;
   }
   setStatus("Завантаження...");
   try {
+    // Перевіряємо, що сесія справді жива, і беремо свіжі дані користувача:
+    // від них залежить, чи можна редагувати рецепт
+    if (!(await ensureLoggedIn())) {
+      return;
+    }
+    renderHeader();
     await loadCategories();
     if (editId && !(await loadRecipe())) {
       return;
@@ -357,12 +425,16 @@ async function init() {
     setStatus("Сервер недоступний. Перевірте, чи запущений бекенд.", true);
     return;
   }
-  if (!editId) {
-    addIngredientRow();
-    addIngredientRow();
-    addStepRow();
+  if (restoreDraft()) {
+    setStatus("Відновлено незбережені зміни. Перевірте їх і надішліть ще раз.");
+  } else {
+    if (!editId) {
+      addIngredientRow();
+      addIngredientRow();
+      addStepRow();
+    }
+    setStatus("");
   }
-  setStatus("");
   form.hidden = false;
 }
 
