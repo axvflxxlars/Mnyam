@@ -1,0 +1,524 @@
+/* ---------- Кольори й шрифти ---------- */
+
+:root {
+  --cream: #fdf2ea;
+  --paper: #ffffff;
+  --ink: #1f1d1a;
+  --muted: #6b645c;
+  --line: #e6dbd1;
+  --accent: #d8612f;
+  --green: #1f5b45;
+  --green-dark: #164333;
+  --pill-time: #fbeec2;
+  --pill-easy: #dcefd5;
+  --pill-medium: #fde2c8;
+  --pill-hard: #f6d2d2;
+  --error: #b3261e;
+  --radius: 14px;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* ---------- Шапка ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  gap: 16px 28px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  gap: 8px 20px;
+  align-items: center;
+}
+
+.nav-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  color: var(--accent);
+}
+
+.header-search {
+  flex: 1;
+  max-width: 360px;
+  margin-left: auto;
+}
+
+.account {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.user-name {
+  font-weight: 600;
+}
+
+/* ---------- Кнопки ---------- */
+
+button,
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--green);
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+}
+
+button:hover,
+.button:hover {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+}
+
+.button.outline,
+button.outline {
+  color: var(--green);
+  background: transparent;
+}
+
+.button.outline:hover,
+button.outline:hover {
+  color: #fff;
+  background: var(--green);
+}
+
+button.danger {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+/* ---------- Пошук ---------- */
+
+.search-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 0 16px;
+  background: var(--paper);
+  border: 1.5px solid #c9bfb5;
+  border-radius: 999px;
+}
+
+.search-field:focus-within {
+  border-color: var(--green);
+}
+
+.search-field svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+/* ---------- Великий блок пошуку ---------- */
+
+.hero {
+  padding: 56px 20px 44px;
+  text-align: center;
+  background: var(--cream);
+}
+
+.hero h1 {
+  margin: 0 0 24px;
+  font-size: clamp(30px, 4vw, 44px);
+}
+
+.hero .search-field {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.hero .search-field input {
+  padding: 14px 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.chip {
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.chip::after {
+  content: " ›";
+}
+
+.chip.active,
+.chip:hover {
+  color: var(--ink);
+}
+
+/* ---------- Сторінка ---------- */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.container.narrow {
+  max-width: 440px;
+}
+
+.section {
+  margin-bottom: 48px;
+}
+
+.section-head {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  margin-bottom: 18px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.section-head a {
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.section-head a::after {
+  content: " →";
+}
+
+.hint,
+.status {
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--error);
+}
+
+.card {
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* ---------- Картки рецептів ---------- */
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 28px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-card {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.recipe-media {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.recipe-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.recipe-card:hover .recipe-media img,
+.recipe-card:hover .recipe-placeholder {
+  transform: scale(1.04);
+}
+
+/* Заглушка, поки в рецепта немає фото: кольоровий фон за категорією */
+.recipe-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 64px;
+  color: rgba(255, 255, 255, 0.92);
+  transition: transform 0.3s;
+}
+
+.tone-0 {
+  background: linear-gradient(135deg, #e9895c, #b8432a);
+}
+
+.tone-1 {
+  background: linear-gradient(135deg, #f2c36b, #d98a2b);
+}
+
+.tone-2 {
+  background: linear-gradient(135deg, #8fbf7a, #3f7d4f);
+}
+
+.tone-3 {
+  background: linear-gradient(135deg, #e7a3a0, #b3565b);
+}
+
+.tone-4 {
+  background: linear-gradient(135deg, #9db8d6, #4f6f9a);
+}
+
+.pills {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  padding: 3px 10px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--pill-time);
+  border-radius: 999px;
+}
+
+.pill.easy {
+  background: var(--pill-easy);
+}
+
+.pill.medium {
+  background: var(--pill-medium);
+}
+
+.pill.hard {
+  background: var(--pill-hard);
+}
+
+.likes {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--paper);
+  border-radius: 999px;
+}
+
+.recipe-title {
+  display: -webkit-box;
+  margin: 12px 0 8px;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.author {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.author:hover span:last-child {
+  text-decoration: underline;
+}
+
+.avatar {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--paper);
+  text-transform: uppercase;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+/* ---------- Форми ---------- */
+
+.form label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.form input,
+.form select,
+.form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  border: 1.5px solid #c9bfb5;
+  border-radius: 10px;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+  border-color: var(--green);
+  outline: none;
+}
+
+.form button[type="submit"] {
+  margin-top: 18px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.row>* {
+  flex: 1;
+}
+
+.field-error {
+  min-height: 0;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--error);
+}
+
+/* ---------- Вузькі екрани ---------- */
+
+@media (max-width: 720px) {
+  .header-inner {
+    flex-wrap: wrap;
+  }
+
+  .header-search {
+    order: 3;
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .recipe-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 14px;
+  }
+
+  .section-head h2 {
+    font-size: 23px;
+  }
+
+  .button,
+  button {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .pill,
+  .likes {
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+}
