@@ -503,3 +503,28 @@ def test_admin_action_hides_and_publishes_recipe(admin_client, recipe):
     )
     recipe.refresh_from_db()
     assert recipe.status == Recipe.Status.PUBLISHED
+
+
+# ---------- Документація API ----------
+
+
+def test_swagger_constants_match_views():
+    from . import openapi, views
+
+    assert openapi.SORT_VALUES == list(views.SORT_OPTIONS)
+    assert openapi.MAX_LIMIT == views.MAX_LIMIT
+
+
+def test_schema_describes_recipe_endpoints(api_client, db):
+    response = api_client.get("/api/schema/")
+
+    assert response.status_code == 200
+    schema = response.content.decode()
+    for path in [
+        "/api/v1/recipes/:",
+        "/api/v1/recipes/{id}/:",
+        "/api/v1/categories/:",
+        "/api/v1/ingredients/:",
+        "/api/v1/tags/:",
+    ]:
+        assert path in schema
