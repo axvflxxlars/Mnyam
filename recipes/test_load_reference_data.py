@@ -2,10 +2,14 @@
 from io import StringIO
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
-from .management.commands.load_reference_data import CATEGORIES, INGREDIENTS
+from .management.commands.load_reference_data import read_reference_data
 from .models import Category, Ingredient
+
+REFERENCE = read_reference_data()
+CATEGORIES = REFERENCE["categories"]
+INGREDIENTS = REFERENCE["ingredients"]
 
 
 def run_command():
@@ -48,3 +52,23 @@ def test_command_keeps_existing_records():
 def test_reference_lists_have_no_duplicates():
     assert len(set(CATEGORIES)) == len(CATEGORIES)
     assert len(set(INGREDIENTS)) == len(INGREDIENTS)
+
+
+def test_command_reads_another_file(db, tmp_path):
+    path = tmp_path / "reference.json"
+    path.write_text(
+        '{"categories": ["Тест"], "ingredients": ["Сіль", "Сіль"]}', encoding="utf-8"
+    )
+
+    call_command("load_reference_data", "--file", str(path), stdout=StringIO())
+
+    assert list(Category.objects.values_list("name", flat=True)) == ["Тест"]
+    assert Ingredient.objects.count() == 1
+
+
+def test_broken_file_is_a_clear_error(tmp_path):
+    path = tmp_path / "reference.json"
+    path.write_text('{"categories": "Супи"}', encoding="utf-8")
+
+    with pytest.raises(CommandError, match="categories"):
+        read_reference_data(path)
