@@ -5,6 +5,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from config.mail import build_mailers
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
@@ -149,13 +151,9 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
-MAILERS = {
-    "default": {
-        "BACKEND": os.environ.get(
-            "MAILER_BACKEND", "django.core.mail.backends.console.EmailBackend"
-        )
-    }
-}
+# Пошта: console друкує листи в термінал, SMTP надсилає по-справжньому.
+# Параметри SMTP (EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER...) — див. config/mail.py
+MAILERS = build_mailers(os.environ)
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@mnyam.local")
 
 LOGGING = {
