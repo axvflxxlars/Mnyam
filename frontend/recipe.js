@@ -116,25 +116,289 @@ function renderRecipe(recipe) {
   description.textContent = recipe.description;
   description.hidden = !recipe.description;
 
-  const facts = [
+  document.getElementById("recipe-facts").replaceChildren(
     createFact("Час", formatTime(recipe.cooking_time)),
     createFact("Складність", DIFFICULTY[recipe.difficulty]),
     createFact("Порції", recipe.servings),
-  ];
-  if (typeof recipe.likes_count === "number") {
-    facts.push(createFact("Лайки", formatCount(recipe.likes_count)));
-  }
-  document.getElementById("recipe-facts").replaceChildren(...facts);
+  );
   document.getElementById("recipe-author").replaceChildren(createAuthorLink(recipe.author));
 
   renderTags(recipe);
   renderIngredients(recipe);
   renderSteps(recipe);
   renderOwnerActions(recipe);
+  renderSocial(recipe);
+  loadComments(true);
 
   setStatus("");
   document.getElementById("status").hidden = true;
   article.hidden = false;
+}
+
+// ---------- Лайк і обране ----------
+
+const likeButton = document.getElementById("like-button");
+const favoriteButton = document.getElementById("favorite-button");
+let likesCount = 0;
+
+function setLiked(liked) {
+  likeButton.classList.toggle("active", liked);
+  likeButton.setAttribute("aria-pressed", String(liked));
+  likeButton.querySelector(".toggle-icon").textContent = liked ? "♥" : "♡";
+  document.getElementById("like-label").textContent = liked ? "Подобається вам" : "Подобається";
+  document.getElementById("like-count").textContent = formatCount(likesCount);
+}
+
+function setFavorited(favorited) {
+  favoriteButton.classList.toggle("active", favorited);
+  favoriteButton.setAttribute("aria-pressed", String(favorited));
+  favoriteButton.querySelector(".toggle-icon").textContent = favorited ? "★" : "☆";
+  document.getElementById("favorite-label").textContent = favorited ? "В обраному" : "В обране";
+}
+
+function renderSocial(recipe) {
+  likesCount = recipe.likes_count || 0;
+  setLiked(Boolean(recipe.is_liked));
+  setFavorited(Boolean(recipe.is_favorited));
+}
+
+// Спільна логіка кнопок-перемикачів: POST вмикає, DELETE вимикає.
+// Гостя відправляємо на вхід, а після входу він повернеться на цей рецепт.
+async function toggleSocial(button, path, isOn, onDone) {
+  if (!isLoggedIn()) {
+    goToLogin();
+    return;
+  }
+  button.disabled = true;
+  try {
+    const {
+      ok,
+      status,
+      body
+    } = await apiFetch(path, {
+      method: isOn ? "DELETE" : "POST"
+    });
+    if (status === 401) {
+      goToLogin();
+      return;
+    }
+    if (ok) {
+      onDone(!isOn, body);
+    } else {
+      showActionError(errorMessage(body));
+    }
+  } catch (error) {
+    showActionError("Сервер недоступний. Спробуйте ще раз.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showActionError(text) {
+  const status = document.getElementById("action-status");
+  status.textContent = text;
+  status.classList.add("error");
+}
+
+likeButton.addEventListener("click", () => {
+  const liked = likeButton.classList.contains("active");
+  toggleSocial(likeButton, `/recipes/${recipeId}/likes/`, liked, (nowLiked, body) => {
+    // POST повертає точну кількість, після DELETE рахуємо самі
+    likesCount = body && typeof body.likes_count === "number" ?
+      body.likes_count :
+      Math.max(0, likesCount - 1);
+    setLiked(nowLiked);
+  });
+});
+
+favoriteButton.addEventListener("click", () => {
+  const favorited = favoriteButton.classList.contains("active");
+  toggleSocial(favoriteButton, `/recipes/${recipeId}/favorites/`, favorited, setFavorited);
+});
+
+// ---------- Коментарі ----------
+
+const COMMENTS_PER_PAGE = 10;
+const commentsList = document.getElementById("comments-list");
+const commentsMore = document.getElementById("comments-more");
+const commentForm = document.getElementById("comment-form");
+let commentsPage = 0;
+let commentsTotal = 0;
+// id показаних коментарів: новий коментар з'являється внизу одразу,
+// і наступна сторінка списку не має показати його вдруге
+const shownComments = new Set();
+
+function formatDate(value) {
+  return new Date(value).toLocaleString("uk-UA", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function updateCommentsCount() {
+  document.getElementById("comments-count").textContent = commentsTotal ? `(${commentsTotal})` : "";
+}
+
+function createComment(comment) {
+  const item = document.createElement("li");
+  item.className = "comment";
+
+  const head = document.createElement("div");
+  head.className = "comment-head";
+  const date = document.createElement("time");
+  date.dateTime = comment.created_at;
+  date.textContent = formatDate(comment.created_at);
+  head.append(createAuthorLink(comment.author), date);
+
+  // Видалити коментар може його автор або адміністратор
+  const user = getUser();
+  if (isLoggedIn() && user && (user.id === comment.author.id || user.is_staff)) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "link-button";
+    remove.textContent = "Видалити";
+    remove.addEventListener("click", () => deleteComment(comment.id, item, remove));
+    head.append(remove);
+  }
+
+  const text = document.createElement("p");
+  text.textContent = comment.text;
+
+  item.append(head, text);
+  return item;
+}
+
+async function loadComments(reset = false) {
+  const status = document.getElementById("comments-status");
+  if (reset) {
+    commentsPage = 0;
+    shownComments.clear();
+    commentsList.replaceChildren();
+  }
+  commentsMore.disabled = true;
+  try {
+    const params = new URLSearchParams({
+      page: commentsPage + 1,
+      limit: COMMENTS_PER_PAGE
+    });
+    const {
+      ok,
+      body
+    } = await apiFetch(`/recipes/${recipeId}/comments/?${params}`);
+    if (!ok) {
+      status.textContent = errorMessage(body, "Не вдалося завантажити коментарі.");
+      status.classList.add("error");
+      return;
+    }
+    commentsPage = body.page;
+    commentsTotal = body.total;
+    const fresh = body.data.filter((comment) => !shownComments.has(comment.id));
+    fresh.forEach((comment) => shownComments.add(comment.id));
+    commentsList.append(...fresh.map(createComment));
+    status.classList.remove("error");
+    status.textContent = commentsTotal === 0 ? "Коментарів ще немає. Будьте першими!" : "";
+    updateCommentsCount();
+    commentsMore.hidden = commentsList.children.length >= commentsTotal;
+  } catch (error) {
+    status.textContent = "Сервер недоступний. Коментарі не завантажилися.";
+    status.classList.add("error");
+  } finally {
+    commentsMore.disabled = false;
+  }
+}
+
+async function deleteComment(commentId, item, button) {
+  if (!confirm("Видалити коментар?")) {
+    return;
+  }
+  button.disabled = true;
+  const {
+    ok,
+    status,
+    body
+  } = await apiFetch(`/comments/${commentId}/`, {
+    method: "DELETE"
+  });
+  if (status === 401) {
+    goToLogin();
+    return;
+  }
+  if (!ok) {
+    button.disabled = false;
+    alert(errorMessage(body, "Не вдалося видалити коментар."));
+    return;
+  }
+  item.remove();
+  commentsTotal -= 1;
+  updateCommentsCount();
+  if (commentsTotal === 0) {
+    document.getElementById("comments-status").textContent = "Коментарів ще немає. Будьте першими!";
+  }
+}
+
+commentsMore.addEventListener("click", () => loadComments());
+
+commentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const textarea = commentForm.elements.text;
+  const text = textarea.value.trim();
+  if (!text) {
+    showFieldErrors(commentForm, {
+      text: ["Напишіть текст коментаря."]
+    });
+    return;
+  }
+  const button = commentForm.querySelector("button[type=submit]");
+  button.disabled = true;
+  try {
+    const {
+      ok,
+      status,
+      body
+    } = await apiFetch(`/recipes/${recipeId}/comments/`, {
+      method: "POST",
+      body: {
+        text
+      },
+    });
+    if (status === 401) {
+      goToLogin();
+      return;
+    }
+    if (!ok) {
+      showFieldErrors(commentForm, fieldErrors(body));
+      if (!fieldErrors(body).text) {
+        showFieldErrors(commentForm, {
+          text: [errorMessage(body)]
+        });
+      }
+      return;
+    }
+    showFieldErrors(commentForm, {});
+    textarea.value = "";
+    commentsTotal += 1;
+    updateCommentsCount();
+    document.getElementById("comments-status").textContent = "";
+    // Коментарі йдуть від старих до нових, тож новий — у самому низу
+    shownComments.add(body.id);
+    commentsList.append(createComment(body));
+  } catch (error) {
+    showFieldErrors(commentForm, {
+      text: ["Сервер недоступний. Спробуйте ще раз."]
+    });
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function setupCommentForm() {
+  const loggedIn = isLoggedIn();
+  commentForm.hidden = !loggedIn;
+  document.getElementById("comment-login").hidden = loggedIn;
+  document.getElementById("comment-login-link").href =
+    `login.html?next=${encodeURIComponent(currentPage())}`;
 }
 
 async function loadRecipe() {
@@ -198,4 +462,5 @@ document.getElementById("delete-button").addEventListener("click", async (event)
 });
 
 renderHeader();
+setupCommentForm();
 loadRecipe();
