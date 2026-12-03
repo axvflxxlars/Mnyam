@@ -88,7 +88,7 @@ class CommentDetailView(APIView):
 
     @extend_schema(responses={204: None})
     def delete(self, request, pk):
-        comment = get_or_404(Comment.objects.select_related("recipe"), pk, "Коментар")
+        comment = get_or_404(Comment.objects.all(), pk, "Коментар")
         if comment.author_id != request.user.id and not request.user.is_staff:
             raise PermissionDenied(
                 "Видаляти коментар може лише автор або адміністратор."
@@ -173,21 +173,26 @@ class PublicUserView(APIView):
 
     @extend_schema(responses={200: PublicUserSerializer})
     def get(self, request, pk):
-        user = get_user_or_404(pk)
-        profile = User.objects.annotate(
-            recipes_count=Count(
-                "recipes",
-                filter=Q(recipes__status=Recipe.Status.PUBLISHED),
-                distinct=True,
-            ),
-            followers_count=Count("follower_links", distinct=True),
-            following_count=Count("following_links", distinct=True),
-            likes_received=Count(
-                "recipes__likes",
-                filter=Q(recipes__status=Recipe.Status.PUBLISHED),
-                distinct=True,
-            ),
-        ).get(pk=user.pk)
+        profile = (
+            User.objects.filter(pk=pk)
+            .annotate(
+                recipes_count=Count(
+                    "recipes",
+                    filter=Q(recipes__status=Recipe.Status.PUBLISHED),
+                    distinct=True,
+                ),
+                followers_count=Count("follower_links", distinct=True),
+                following_count=Count("following_links", distinct=True),
+                likes_received=Count(
+                    "recipes__likes",
+                    filter=Q(recipes__status=Recipe.Status.PUBLISHED),
+                    distinct=True,
+                ),
+            )
+            .first()
+        )
+        if profile is None:
+            raise NotFound(f"Користувача з id={pk} не знайдено.")
         is_followed = (
             request.user.is_authenticated
             and Follow.objects.filter(follower=request.user, author=profile).exists()
@@ -203,7 +208,11 @@ class UserRecipesView(APIView):
     @extend_schema(responses={200: RecipePage})
     def get(self, request, pk):
         user = get_user_or_404(pk)
-        recipes = filter_recipes(request, published_recipes().filter(author=user))
+        recipes = filter_recipes(
+            request,
+            published_recipes().filter(author=user),
+            ignore={"author"},
+        )
 
         return Response(
             paginate(request, sort_recipes(request, recipes), RecipeListSerializer)

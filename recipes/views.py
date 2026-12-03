@@ -69,7 +69,7 @@ def recipe_queryset():
     return Recipe.objects.select_related("category", "author")
 
 
-def filter_recipes(request, queryset):
+def filter_recipes(request, queryset, ignore=()):
     params = request.query_params
 
     search = params.get("search")
@@ -80,7 +80,7 @@ def filter_recipes(request, queryset):
     if category_id:
         queryset = queryset.filter(category_id=category_id)
 
-    author_id = int_param(request, "author")
+    author_id = int_param(request, "author") if "author" not in ignore else None
     if author_id:
         queryset = queryset.filter(author_id=author_id)
 
