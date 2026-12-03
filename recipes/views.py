@@ -3,6 +3,7 @@ import logging
 
 from django.contrib.auth import get_user_model
 from django.db.models import Count
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
@@ -12,6 +13,19 @@ from rest_framework.views import APIView
 from social.services import notify_followers
 
 from .models import Category, Ingredient, Recipe, Tag
+from .openapi import (
+    BAD_REQUEST,
+    FORBIDDEN,
+    NOT_FOUND,
+    PAGINATION,
+    RECIPE_FILTERS,
+    SEARCH,
+    UNAUTHORIZED,
+    IngredientPageSerializer,
+    RecipeListPageSerializer,
+    RecipeResponseSerializer,
+    TagPageSerializer,
+)
 from .permissions import IsAuthorOrAdminOrReadOnly
 from .serializers import (
     CategorySerializer,
@@ -131,6 +145,13 @@ class RecipeListView(APIView):
     # Список бачать усі, створювати рецепти можуть лише авторизовані
     permission_classes = [IsAuthenticatedOrReadOnly]
 
+    @extend_schema(
+        summary="Список рецептів",
+        description="Лише опубліковані рецепти. Доступно всім.",
+        operation_id="v1_recipes_list",
+        parameters=RECIPE_FILTERS + PAGINATION,
+        responses={200: RecipeListPageSerializer, 400: BAD_REQUEST},
+    )
     def get(self, request):
         logger.debug("Список рецептів, параметри: %s", dict(request.query_params))
         recipes = filter_recipes(request, recipe_queryset())
@@ -139,6 +160,20 @@ class RecipeListView(APIView):
 
         return Response(paginate(request, recipes, RecipeListSerializer))
 
+    @extend_schema(
+        summary="Створити рецепт",
+        description=(
+            "Автор — поточний користувач. Кроки передаються списком текстів і "
+            "нумеруються автоматично. Невідомі теги створюються. Підписники "
+            "автора отримують лист про новий рецепт."
+        ),
+        request=RecipeSerializer,
+        responses={
+            201: RecipeResponseSerializer,
+            400: BAD_REQUEST,
+            401: UNAUTHORIZED,
+        },
+    )
     def post(self, request):
         serializer = RecipeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -154,6 +189,14 @@ class RecipeDetailView(APIView):
 
     permission_classes = [IsAuthorOrAdminOrReadOnly]
 
+    @extend_schema(
+        summary="Рецепт",
+        description=(
+            "Прихований модератором рецепт бачать лише автор і адміністратор, "
+            "іншим він повертає 404."
+        ),
+        responses={200: RecipeResponseSerializer, 404: NOT_FOUND},
+    )
     def get(self, request, pk):
         queryset = recipe_queryset().prefetch_related(
             "recipe_ingredients__ingredient", "steps", "tags"
@@ -166,6 +209,21 @@ class RecipeDetailView(APIView):
 
         return Response(RecipeSerializer(recipe, context={"request": request}).data)
 
+    @extend_schema(
+        summary="Змінити рецепт",
+        description=(
+            "Лише автор. Інгредієнти й кроки замінюються повністю. "
+            "Без поля tags теги лишаються старими."
+        ),
+        request=RecipeSerializer,
+        responses={
+            200: RecipeResponseSerializer,
+            400: BAD_REQUEST,
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+        },
+    )
     def put(self, request, pk):
         recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
         self.check_object_permissions(request, recipe)
@@ -177,6 +235,16 @@ class RecipeDetailView(APIView):
         logger.info("Оновлено рецепт id=%s користувачем id=%s", pk, request.user.id)
         return Response(serializer.data)
 
+    @extend_schema(
+        summary="Видалити рецепт",
+        description="Автор або адміністратор.",
+        responses={
+            204: OpenApiResponse(description="Рецепт видалено"),
+            401: UNAUTHORIZED,
+            403: FORBIDDEN,
+            404: NOT_FOUND,
+        },
+    )
     def delete(self, request, pk):
         recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
         self.check_object_permissions(request, recipe)
@@ -188,6 +256,12 @@ class RecipeDetailView(APIView):
 class IngredientListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary="Інгредієнти",
+        description="Довідник лише для читання, змінюється в адмінці.",
+        parameters=[SEARCH, *PAGINATION],
+        responses={200: IngredientPageSerializer, 400: BAD_REQUEST},
+    )
     def get(self, request):
         ingredients = Ingredient.objects.all()
         search = request.query_params.get("search")
@@ -199,6 +273,12 @@ class IngredientListView(APIView):
 class TagListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary="Теги",
+        description="Нові теги створюються разом із рецептом.",
+        parameters=[SEARCH, *PAGINATION],
+        responses={200: TagPageSerializer, 400: BAD_REQUEST},
+    )
     def get(self, request):
         tags = Tag.objects.all()
         search = request.query_params.get("search")
@@ -210,6 +290,11 @@ class TagListView(APIView):
 class CategoryListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary="Категорії",
+        description="Усі категорії без пагінації. Змінюються в адмінці.",
+        responses={200: CategorySerializer(many=True)},
+    )
     def get(self, request):
         categories = Category.objects.all()
         return Response(CategorySerializer(categories, many=True).data)
