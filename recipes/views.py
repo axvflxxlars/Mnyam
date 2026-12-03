@@ -2,11 +2,14 @@
 import logging
 
 from django.contrib.auth import get_user_model
+from django.db.models import Count
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from social.services import notify_followers
 
 from .models import Category, Ingredient, Recipe, Tag
 from .permissions import IsAuthorOrAdminOrReadOnly
@@ -27,6 +30,7 @@ MAX_LIMIT = 100
 SORT_OPTIONS = {
     "newest": ("-created_at", "-id"),
     "time_asc": ("cooking_time", "id"),
+    "popular": ("-likes_count", "-created_at", "-id"),
 }
 
 
@@ -66,7 +70,10 @@ def paginate(request, queryset, serializer_class):
 
 
 def recipe_queryset():
-    return Recipe.objects.select_related("category", "author")
+    return Recipe.objects.select_related("category", "author").annotate(
+        likes_count=Count("likes", distinct=True),
+        comments_count=Count("comments", distinct=True),
+    )
 
 
 def filter_recipes(request, queryset):
@@ -133,10 +140,11 @@ class RecipeListView(APIView):
         return Response(paginate(request, recipes, RecipeListSerializer))
 
     def post(self, request):
-        serializer = RecipeSerializer(data=request.data)
+        serializer = RecipeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         # Автор рецепта — поточний користувач, його не передають у тілі
         recipe = serializer.save(author=request.user)
+        notify_followers(recipe)
         logger.info("Створено рецепт id=%s автором id=%s", recipe.id, request.user.id)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -156,12 +164,14 @@ class RecipeDetailView(APIView):
         ):
             raise NotFound(f"Рецепт з id={recipe.pk} не знайдено")
 
-        return Response(RecipeSerializer(recipe).data)
+        return Response(RecipeSerializer(recipe, context={"request": request}).data)
 
     def put(self, request, pk):
         recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
         self.check_object_permissions(request, recipe)
-        serializer = RecipeSerializer(recipe, data=request.data)
+        serializer = RecipeSerializer(
+            recipe, data=request.data, context={"request": request}
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
         logger.info("Оновлено рецепт id=%s користувачем id=%s", pk, request.user.id)
