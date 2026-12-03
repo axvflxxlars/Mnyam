@@ -1,0 +1,1 @@
+{% autoescape off %}Новий коментар до рецепта «{{ recipe.title }}»{% endautoescape %}
