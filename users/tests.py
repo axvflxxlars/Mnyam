@@ -9,6 +9,8 @@ LOGIN_URL = "/api/v1/auth/login/"
 REFRESH_URL = "/api/v1/auth/refresh/"
 ME_URL = "/api/v1/auth/me/"
 VERIFY_URL = "/api/v1/auth/verify-email/"
+RESET_URL = "/api/v1/auth/password-reset/"
+RESET_CONFIRM_URL = "/api/v1/auth/password-reset/confirm/"
 
 PASSWORD = "Recept12345!"
 
@@ -163,6 +165,74 @@ def test_verify_email_with_bad_token_returns_400(api_client, user):
 
 
 @pytest.mark.django_db
+def test_password_reset_for_unknown_email_returns_204_without_mail(api_client):
+    response = api_client.post(RESET_URL, {"email": "nobody@example.com"})
+
+    assert response.status_code == 204
+    assert len(mail.outbox) == 0
+
+
+@pytest.mark.django_db
+def test_password_reset_sends_link_and_confirm_changes_password(api_client, user):
+    assert api_client.post(RESET_URL, {"email": user.email}).status_code == 204
+    body = mail.outbox[0].body
+    uid = body.split("uid=")[1].split()[0]
+    token = body.split("token=")[1].split()[0]
+
+    confirm = api_client.post(
+        RESET_CONFIRM_URL,
+        {"uid": uid, "token": token, "new_password": "Nova12345!"},
+        format="json",
+    )
+
+    assert confirm.status_code == 204
+    user.refresh_from_db()
+    assert user.check_password("Nova12345!")
+    assert (
+        api_client.post(
+            LOGIN_URL, {"username": user.username, "password": "Nova12345!"}
+        ).status_code
+        == 200
+    )
+    assert (
+        api_client.post(
+            LOGIN_URL, {"username": user.username, "password": PASSWORD}
+        ).status_code
+        == 401
+    )
+
+
+@pytest.mark.django_db
+def test_password_reset_confirm_rejects_reused_token(api_client, user):
+    api_client.post(RESET_URL, {"email": user.email})
+    body = mail.outbox[0].body
+    uid = body.split("uid=")[1].split()[0]
+    token = body.split("token=")[1].split()[0]
+    payload = {"uid": uid, "token": token, "new_password": "Nova12345!"}
+
+    assert api_client.post(RESET_CONFIRM_URL, payload, format="json").status_code == 204
+    assert api_client.post(RESET_CONFIRM_URL, payload, format="json").status_code == 400
+
+
+@pytest.mark.django_db
+def test_password_reset_confirm_rejects_password_similar_to_username(api_client, user):
+    api_client.post(RESET_URL, {"email": user.email})
+    body = mail.outbox[0].body
+    payload = {
+        "uid": body.split("uid=")[1].split()[0],
+        "token": body.split("token=")[1].split()[0],
+        "new_password": "olena1234",
+    }
+
+    response = api_client.post(RESET_CONFIRM_URL, payload, format="json")
+
+    assert response.status_code == 400
+    assert "new_password" in response.json()["details"]
+    user.refresh_from_db()
+    assert user.check_password(PASSWORD)
+
+
+@pytest.mark.django_db
 def test_register_rejects_password_similar_to_username(api_client):
     response = register(api_client, username="olena", password="olena1234")
 
@@ -186,9 +256,9 @@ def test_register_stores_email_lowercased_and_rejects_case_duplicate(api_client)
 def test_invalid_bearer_does_not_break_guest_endpoints(api_client):
     api_client.credentials(HTTP_AUTHORIZATION="Bearer expired-or-broken")
 
-    response = register(api_client)
+    response = api_client.post(RESET_URL, {"email": "nobody@example.com"})
 
-    assert response.status_code == 201
+    assert response.status_code == 204
 
 
 @pytest.mark.django_db
@@ -219,6 +289,23 @@ def test_refresh_for_deleted_user_returns_401(api_client, user):
     response = api_client.post(REFRESH_URL, {"refresh": refresh})
 
     assert response.status_code == 401
+
+
+@pytest.mark.django_db
+def test_password_reset_finds_user_by_case_insensitive_email(api_client, user):
+    response = api_client.post(RESET_URL, {"email": "Olena@Example.com"})
+
+    assert response.status_code == 204
+    assert len(mail.outbox) == 1
+
+
+@pytest.mark.django_db
+def test_password_reset_skips_blocked_user(api_client, user):
+    user.is_active = False
+    user.save(update_fields=["is_active"])
+
+    assert api_client.post(RESET_URL, {"email": user.email}).status_code == 204
+    assert len(mail.outbox) == 0
 
 
 @pytest.mark.django_db
@@ -254,6 +341,23 @@ def test_verify_email_with_oversized_uid_returns_400(api_client, user):
     response = api_client.post(VERIFY_URL, {"uid": uid, "token": "broken"})
 
     assert response.status_code == 400
+
+
+@pytest.mark.django_db
+def test_password_reset_revokes_existing_refresh_tokens(api_client, user):
+    refresh = api_client.post(
+        LOGIN_URL, {"username": user.username, "password": PASSWORD}
+    ).json()["refresh"]
+    api_client.post(RESET_URL, {"email": user.email})
+    body = mail.outbox[0].body
+    payload = {
+        "uid": body.split("uid=")[1].split()[0],
+        "token": body.split("token=")[1].split()[0],
+        "new_password": "Nova12345!",
+    }
+
+    assert api_client.post(RESET_CONFIRM_URL, payload, format="json").status_code == 204
+    assert api_client.post(REFRESH_URL, {"refresh": refresh}).status_code == 401
 
 
 @pytest.mark.django_db

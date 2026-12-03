@@ -1,3 +1,5 @@
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -8,9 +10,18 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import User
-from .serializers import RegisterSerializer, UserSerializer, VerifyEmailSerializer
+from .serializers import (
+    PasswordResetConfirmSerializer,
+    PasswordResetSerializer,
+    RegisterSerializer,
+    UserSerializer,
+    VerifyEmailSerializer,
+)
 from .services import (
     email_verification_token,
+    password_reset_token,
+    revoke_refresh_tokens,
+    send_password_reset_email,
     send_verification_email,
     user_from_uid,
 )
@@ -101,3 +112,51 @@ class MeView(APIView):
                 user.save(update_fields=["email_verified"])
             send_verification_email(user)
         return Response(UserSerializer(user).data)
+
+
+class PasswordResetView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = PasswordResetSerializer
+
+    @extend_schema(request=PasswordResetSerializer, responses={204: None})
+    def post(self, request):
+        serializer = PasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = User.objects.filter(
+            email__iexact=serializer.validated_data["email"], is_active=True
+        ).first()
+        if user is not None and user.has_usable_password():
+            send_password_reset_email(user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = PasswordResetConfirmSerializer
+
+    @extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = user_from_uid(serializer.validated_data["uid"])
+        token = serializer.validated_data["token"]
+        if (
+            user is None
+            or not user.is_active
+            or not password_reset_token.check_token(user, token)
+        ):
+            return Response(
+                {"error": "Посилання недійсне або прострочене."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        new_password = serializer.validated_data["new_password"]
+        try:
+            validate_password(new_password, user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": exc.messages}) from exc
+        user.set_password(new_password)
+        user.save(update_fields=["password"])
+        revoke_refresh_tokens(user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

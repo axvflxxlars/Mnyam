@@ -16,6 +16,7 @@ class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
 
 
 email_verification_token = EmailVerificationTokenGenerator()
+password_reset_token = PasswordResetTokenGenerator()
 
 
 def encode_uid(user: User) -> str:
@@ -40,3 +41,22 @@ def send_verification_email(user: User) -> None:
         settings.DEFAULT_FROM_EMAIL,
         [user.email],
     )
+
+
+def send_password_reset_email(user: User) -> None:
+    send_mail(
+        "Скидання пароля на Mnyam",
+        f"Код скидання: uid={encode_uid(user)} token={password_reset_token.make_token(user)}",
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )
+
+
+def revoke_refresh_tokens(user: User) -> None:
+    from rest_framework_simplejwt.token_blacklist.models import (
+        BlacklistedToken,
+        OutstandingToken,
+    )
+
+    for token in OutstandingToken.objects.filter(user=user):
+        BlacklistedToken.objects.get_or_create(token=token)
