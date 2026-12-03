@@ -1,0 +1,1 @@
+{% autoescape off %}{{ actor.username }} тепер стежить за вашими рецептами{% endautoescape %}

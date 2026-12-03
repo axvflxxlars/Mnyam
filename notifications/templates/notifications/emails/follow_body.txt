@@ -1,0 +1,5 @@
+{% autoescape off %}Вітаємо, {{ user.username }}!
+
+{{ actor.username }} підписався(лася) на вас у Mnyam і бачитиме ваші нові рецепти у своїй стрічці.
+
+Команда Mnyam{% endautoescape %}
