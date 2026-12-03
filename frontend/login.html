@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вхід — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container narrow auth-page">
+      <h1>Вхід</h1>
+      <p id="status" class="status"></p>
+      <form id="login-form" class="form card" novalidate>
+        <label>
+          Ім'я користувача
+          <input name="username" autocomplete="username" required>
+        </label>
+        <p class="field-error" data-for="username"></p>
+        <label>
+          Пароль
+          <input name="password"
+                 type="password"
+                 autocomplete="current-password"
+                 required>
+        </label>
+        <p class="field-error" data-for="password"></p>
+        <button type="submit">Увійти</button>
+      </form>
+      <p class="auth-links">
+        <a href="reset-password.html">Забули пароль?</a>
+        <span>Ще немає акаунта? <a id="register-link" href="register.html">Зареєструватися</a></span>
+      </p>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="login.js"></script>
+  </body>
+</html>

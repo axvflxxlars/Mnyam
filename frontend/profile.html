@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профіль — Mnyam</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="logo" href="index.html">mnyam</a>
+        <nav id="nav" class="nav">
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <p id="status" class="status">Завантаження...</p>
+      <section id="profile" class="profile" hidden>
+        <div class="profile-head">
+          <span id="profile-avatar" class="avatar avatar-large"></span>
+          <div class="profile-info">
+            <h1 id="profile-name"></h1>
+            <p id="profile-since" class="hint"></p>
+          </div>
+          <div class="profile-actions">
+            <button id="follow-button" type="button" hidden>Стежити</button>
+            <a id="new-recipe-link" class="button" href="recipe-form.html" hidden>Додати рецепт</a>
+          </div>
+        </div>
+        <ul id="profile-stats" class="facts profile-stats">
+        </ul>
+        <p id="follow-status" class="status"></p>
+        <section id="account" class="card account-card" hidden>
+          <h2>Мій акаунт</h2>
+          <p id="email-note" class="hint"></p>
+          <form id="account-form" class="form" novalidate>
+            <div class="form-grid">
+              <div>
+                <label>
+                  Ім'я користувача
+                  <input name="username" autocomplete="username" maxlength="150">
+                </label>
+                <p class="field-error" data-for="username"></p>
+              </div>
+              <div>
+                <label>
+                  Email
+                  <input name="email" type="email" autocomplete="email">
+                </label>
+                <p class="field-error" data-for="email"></p>
+              </div>
+            </div>
+            <button type="submit" class="outline">Зберегти</button>
+            <p id="account-status" class="status"></p>
+          </form>
+        </section>
+        <section class="section">
+          <div class="section-head">
+            <h2 id="recipes-title">Рецепти</h2>
+          </div>
+          <p id="recipes-status" class="status"></p>
+          <ul id="recipes-grid" class="recipe-grid">
+          </ul>
+          <button id="recipes-more" type="button" class="outline more-button" hidden>Показати ще</button>
+        </section>
+      </section>
+    </main>
+    <script src="mock.js"></script>
+    <script src="api.js"></script>
+    <script src="profile.js"></script>
+  </body>
+</html>

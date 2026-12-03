@@ -238,6 +238,8 @@ function setStatus(text, isError = false) {
 // Третій елемент: true, якщо посилання показуємо лише авторизованим.
 const NAV_LINKS = [
   ["index.html", "Каталог", false],
+  ["feed.html", "Стрічка", true],
+  ["favorites.html", "Обране", true],
   ["recipe-form.html", "Додати рецепт", true],
 ];
 
@@ -300,10 +302,12 @@ function renderHeader() {
   account.className = "account";
 
   if (isLoggedIn()) {
-    const name = document.createElement("span");
+    // Ім'я веде на власний профіль
+    const name = document.createElement("a");
     const user = getUser();
     name.className = "user-name";
-    name.textContent = user ? user.username : "";
+    name.href = user ? `profile.html?id=${user.id}` : "profile.html";
+    name.textContent = user ? user.username : "Профіль";
 
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
@@ -474,4 +478,76 @@ function createRecipeCard(recipe) {
   // Автор — окреме посилання на профіль, тому воно поза посиланням на рецепт
   item.append(card, createAuthorLink(recipe.author));
   return item;
+}
+
+// ---------- Вхід ----------
+
+// Після успішного входу: зберігаємо токени й профіль з GET /auth/me/
+async function completeLogin(tokens) {
+  saveTokens(tokens);
+  const {
+    ok,
+    body
+  } = await apiFetch("/auth/me/");
+  if (ok) {
+    saveUser(body);
+  }
+  return ok;
+}
+
+// ---------- Списки рецептів з кнопкою «Показати ще» ----------
+
+// Показує рецепти з будь-якого списку API з пагінацією: стрічка, обране,
+// рецепти автора. Повертає функцію, яка перезавантажує список з початку.
+function createRecipeList({
+  grid,
+  status,
+  more,
+  path,
+  emptyText,
+  limit = 12
+}) {
+  let page = 0;
+
+  async function load(reset = false) {
+    if (reset) {
+      page = 0;
+      grid.replaceChildren();
+    }
+    more.disabled = true;
+    status.classList.remove("error");
+    if (page === 0) {
+      status.textContent = "Завантаження...";
+    }
+    try {
+      const separator = path.includes("?") ? "&" : "?";
+      const {
+        ok,
+        status: code,
+        body
+      } = await apiFetch(`${path}${separator}page=${page + 1}&limit=${limit}`);
+      if (code === 401) {
+        goToLogin();
+        return;
+      }
+      if (!ok) {
+        status.textContent = errorMessage(body, "Не вдалося завантажити рецепти.");
+        status.classList.add("error");
+        return;
+      }
+      page = body.page;
+      grid.append(...body.data.map(createRecipeCard));
+      status.textContent = body.total === 0 ? emptyText : "";
+      more.hidden = grid.children.length >= body.total;
+    } catch (error) {
+      status.textContent = "Сервер недоступний. Перевірте, чи запущений бекенд.";
+      status.classList.add("error");
+    } finally {
+      more.disabled = false;
+    }
+  }
+
+  more.addEventListener("click", () => load());
+  load(true);
+  return () => load(true);
 }
