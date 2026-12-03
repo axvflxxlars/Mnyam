@@ -25,6 +25,111 @@
 - Email-повідомлення підписникам про вихід нових рецептів від авторів, за якими вони стежать.
 - Транзакційні листи реєстрації та відновлення доступу через безпечні токени.
 
+## Запуск
+
+Потрібно: Python 3.12+. Для PostgreSQL ще Docker, але без нього проєкт працює на SQLite.
+Команди нижче для PowerShell; у bash замість `.venv\Scripts\python` пишіть `.venv/bin/python`.
+
+### 1. Залежності
+
+З [uv](https://docs.astral.sh/uv/) (версії зафіксовані в `uv.lock`):
+
+```powershell
+uv sync
+```
+
+Або через pip:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install django djangorestframework djangorestframework-simplejwt django-cors-headers drf-spectacular python-dotenv "psycopg[binary]"
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+```
+
+### 2. Налаштування
+
+Скопіюйте `.env.example` у `.env` і впишіть у `SECRET_KEY` випадковий рядок, наприклад з команди:
+
+```powershell
+.venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+| Змінна | Що означає |
+| --- | --- |
+| `SECRET_KEY` | ключ підпису JWT і сесій, обов'язковий |
+| `DEBUG` | `True` для локальної розробки |
+| `DATABASE_URL` | порожньо — SQLite у `db.sqlite3`; для PostgreSQL див. нижче |
+| `CORS_ALLOWED_ORIGINS` | адреси фронтенду через кому, за замовчуванням `http://127.0.0.1:5500,http://localhost:5500` |
+| `MAILER_BACKEND` | `console` — листи друкуються в терміналі; для справжньої пошти — SMTP-бекенд Django |
+| `DEFAULT_FROM_EMAIL` | адреса відправника листів |
+
+**PostgreSQL (необов'язково).** Запустіть базу з `docker-compose.yml` і вкажіть її в `.env`:
+
+```powershell
+docker compose up -d db
+```
+
+```
+DATABASE_URL=postgres://mnyam:mnyam@localhost:5432/mnyam
+```
+
+На SQLite пошук кирилицею чутливий до регістру (`бур` не знайде «Буряк»), на PostgreSQL — ні.
+
+### 3. База й адміністратор
+
+```powershell
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py load_reference_data
+.venv\Scripts\python manage.py createsuperuser
+```
+
+`load_reference_data` додає категорії та інгредієнти. Через API вони лише читаються, тож без цієї команди
+у формі рецепта нема з чого вибирати. Повторний запуск нічого не дублює.
+
+### 4. Сервер
+
+```powershell
+.venv\Scripts\python manage.py runserver
+```
+
+| Що | Адреса |
+| --- | --- |
+| API | http://127.0.0.1:8000/api/v1 |
+| Документація Swagger | http://127.0.0.1:8000/api/docs/ |
+| Адмінка (модерація рецептів, довідники, черга листів) | http://127.0.0.1:8000/admin/ |
+
+### 5. Листи
+
+Події (реєстрація, лайк, коментар, новий рецепт) ставлять лист у чергу. Надсилає їх окрема команда:
+
+```powershell
+.venv\Scripts\python manage.py send_email_queue
+```
+
+Локально її запускають вручну. На сервері — за розкладом, наприклад cron щохвилини:
+`* * * * * cd /srv/mnyam && .venv/bin/python manage.py send_email_queue`.
+Невдалий лист повторюється до 3 разів; стан черги видно в адмінці.
+
+### 6. Фронтенд
+
+Фронтенд в окремому репозиторії: https://github.com/axvflxxlars/Mnyam-front.
+
+```powershell
+python -m http.server 5500
+```
+
+Запускати в папці фронтенду, потім відкрити http://127.0.0.1:5500. Адреса фронтенду має бути в `CORS_ALLOWED_ORIGINS`.
+
+### 7. Тести й перевірка коду
+
+```powershell
+.venv\Scripts\python -m pytest
+.venv\Scripts\python check_submission.py
+```
+
+Тести не потребують `.env` і не надсилають справжніх листів. `check_submission.py --format` автоматично
+виправляє форматування.
+
 ---
 
 ## API
