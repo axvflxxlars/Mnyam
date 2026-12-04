@@ -50,4 +50,4 @@ profile = "django"
 indent = 2
 format_css = true
 format_js = true
-ignore = "H006,H031"
+ignore = "H006"

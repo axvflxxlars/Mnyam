@@ -120,7 +120,6 @@ class Command(BaseCommand):
             ignore_conflicts=True,
         )
         # У коментарів унікальності немає, тож пропускаємо вже наявні вручну.
-        # exists() не падає, навіть якщо такий коментар уже є кілька разів
         existing = set(
             Comment.objects.filter(recipe__in=recipes.values()).values_list(
                 "recipe_id", "author_id", "text"

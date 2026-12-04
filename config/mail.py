@@ -6,6 +6,8 @@
 # показує українські листи закодованими в base64)
 CONSOLE_BACKEND = "notifications.backends.ReadableConsoleEmailBackend"
 SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# Короткі назви MAILER_BACKEND, як у README й .env.example
+ALIASES = {"console": CONSOLE_BACKEND, "smtp": SMTP_BACKEND}
 
 
 def env_flag(environ, name, default):
@@ -40,6 +42,7 @@ def smtp_options(environ):
 def build_mailers(environ):
     """Значення MAILERS для settings.py."""
     backend = environ.get("MAILER_BACKEND") or CONSOLE_BACKEND
+    backend = ALIASES.get(backend, backend)
     config = {"BACKEND": backend}
     # Інші бекенди (console, locmem, filebased) не приймають параметрів SMTP
     if backend == SMTP_BACKEND:

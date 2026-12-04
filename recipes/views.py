@@ -1,7 +1,6 @@
 # Endpoints: recipe list with filters, detail, create/update/delete.
 import logging
 
-from django.contrib.auth import get_user_model
 from django.db.models import Count, Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
@@ -35,9 +34,6 @@ from .serializers import (
     TagSerializer,
 )
 
-User = get_user_model()
-
-# Логер з назвою модуля ("recipes.views"). Налаштування — LOGGING у settings.py
 logger = logging.getLogger(__name__)
 
 MAX_LIMIT = 100
@@ -164,7 +160,6 @@ def sort_recipes(request, queryset):
 
 
 class RecipeListView(APIView):
-    # Список бачать усі, створювати рецепти можуть лише авторизовані
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     @extend_schema(
@@ -199,7 +194,6 @@ class RecipeListView(APIView):
     def post(self, request):
         serializer = RecipeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        # Автор рецепта — поточний користувач, його не передають у тілі
         recipe = serializer.save(author=request.user)
         notify_followers(recipe)
         logger.info("Створено рецепт id=%s автором id=%s", recipe.id, request.user.id)
@@ -212,7 +206,7 @@ def visible_recipe_or_404(request, pk):
     if recipe.status == Recipe.Status.HIDDEN and (
         recipe.author_id != request.user.id and not request.user.is_staff
     ):
-        raise NotFound(f"Рецепт з id={recipe.pk} не знайдено")
+        raise NotFound(f"Рецепт з id={recipe.pk} не знайдено.")
     return recipe
 
 

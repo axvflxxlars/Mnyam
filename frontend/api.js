@@ -8,10 +8,6 @@ const API_URL = location.port === "5500" ?
   "http://127.0.0.1:8000/api/v1" :
   `${location.origin}/api/v1`;
 
-// true: запити обробляє mock.js із тестовими даними, бекенд не потрібен.
-// false: запити йдуть на справжній бекенд за адресою API_URL.
-const USE_MOCK = false;
-
 const ACCESS_KEY = "access_token";
 const REFRESH_KEY = "refresh_token";
 const USER_KEY = "user";
@@ -205,34 +201,12 @@ function buildRequest(options) {
 // Один запит без повторів. Повертає { ok, status, body }.
 async function sendRequest(path, options = {}) {
   const request = buildRequest(options);
-  if (USE_MOCK) {
-    await loadMock();
-    return mockFetch(path, request);
-  }
-
   const response = await fetch(`${API_URL}${path}`, request);
   return {
     ok: response.ok,
     status: response.status,
     body: await readBody(response),
   };
-}
-
-// mock.js з тестовими даними підвантажується лише в режимі USE_MOCK,
-// тож зі справжнім API сторінки його не завантажують
-let mockScript = null;
-
-function loadMock() {
-  if (!mockScript) {
-    mockScript = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "mock.js";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("mock.js не завантажився"));
-      document.head.append(script);
-    });
-  }
-  return mockScript;
 }
 
 // Тіло відповіді: JSON від API або, якщо сервер повернув щось інше
@@ -627,7 +601,6 @@ function createRecipeCard(recipe) {
 
   media.append(pills);
 
-  // Лайки з'являться в API разом із застосунком social
   if (typeof recipe.likes_count === "number") {
     const likes = document.createElement("span");
     likes.className = "likes";

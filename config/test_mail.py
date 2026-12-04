@@ -164,3 +164,16 @@ def test_unreachable_smtp_server_keeps_letter_in_queue(smtp_server):
     assert letter.status == EmailMessage.Status.PENDING
     assert letter.attempts == 1
     assert letter.error
+
+
+def test_short_backend_names_are_expanded():
+    smtp = build_mailers({"MAILER_BACKEND": "smtp"})["default"]
+    console = build_mailers({"MAILER_BACKEND": "console"})["default"]
+
+    assert smtp["BACKEND"] == SMTP_BACKEND
+    assert "OPTIONS" in smtp
+    assert console["BACKEND"] == CONSOLE_BACKEND
+
+
+def test_default_backend_is_readable_console():
+    assert build_mailers({})["default"]["BACKEND"] == CONSOLE_BACKEND
