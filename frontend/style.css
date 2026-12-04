@@ -565,16 +565,6 @@ button.danger {
   margin-top: 18px;
 }
 
-.row {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-
-.row>* {
-  flex: 1;
-}
-
 .field-error {
   min-height: 0;
   margin: 4px 0 0;
