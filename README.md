@@ -188,6 +188,68 @@ python -m http.server 5500
 
 ---
 
+## Структура бази даних
+
+11 моделей у чотирьох застосунках. Таблиці мають назви `<застосунок>_<модель>`, наприклад `recipes_recipe`.
+Зв'язок рецепта з тегами Django зберігає в автоматичній таблиці `recipes_recipe_tags`.
+
+```mermaid
+erDiagram
+    User ||--o{ Recipe : "автор"
+    Category ||--o{ Recipe : "категорія"
+    Recipe ||--o{ RecipeIngredient : "склад"
+    Ingredient ||--o{ RecipeIngredient : "інгредієнт"
+    Recipe ||--o{ RecipeStep : "кроки"
+    Recipe }o--o{ Tag : "теги"
+    Recipe ||--o{ Comment : ""
+    User ||--o{ Comment : "автор"
+    Recipe ||--o{ Like : ""
+    User ||--o{ Like : ""
+    Recipe ||--o{ Favorite : ""
+    User ||--o{ Favorite : ""
+    User ||--o{ Follow : "follower"
+    User ||--o{ Follow : "author"
+```
+
+`EmailMessage` не має зовнішніх ключів: лист зберігає адресу отримувача рядком, тому черга не залежить від інших таблиць.
+
+### `users`
+
+| Модель | Поля | Обмеження |
+|---|---|---|
+| `User` | стандартні поля `AbstractUser` (`username`, `password`, `first_name`, `last_name`, `is_staff`, `is_active`, `date_joined`), `email`, `email_verified` | `email` унікальний, перед збереженням переводиться в нижній регістр |
+
+### `recipes`
+
+| Модель | Поля | Зв'язки й обмеження |
+|---|---|---|
+| `Category` | `name` | `name` унікальна |
+| `Ingredient` | `name` | `name` унікальна |
+| `Tag` | `name` | `name` унікальна |
+| `Recipe` | `title`, `description`, `cooking_time` (хв, ≥ 1), `servings` (≥ 1), `difficulty` (`easy` / `medium` / `hard`), `status` (`published` / `hidden`), `image_url`, `created_at` | `author` → `User` (CASCADE), `category` → `Category` (PROTECT), `ingredients` через `RecipeIngredient`, `tags` → `Tag`; індекси `(status, -created_at)` і `(status, cooking_time)` |
+| `RecipeIngredient` | `amount` (decimal), `unit` | `recipe` → `Recipe` (CASCADE), `ingredient` → `Ingredient` (PROTECT); пара `(recipe, ingredient)` унікальна |
+| `RecipeStep` | `order` (≥ 1), `text` | `recipe` → `Recipe` (CASCADE); пара `(recipe, order)` унікальна |
+
+### `social`
+
+| Модель | Поля | Зв'язки й обмеження |
+|---|---|---|
+| `Comment` | `text`, `created_at` | `recipe` → `Recipe`, `author` → `User` (обидва CASCADE) |
+| `Like` | `created_at` | `recipe` → `Recipe`, `user` → `User`; пара `(recipe, user)` унікальна |
+| `Favorite` | `created_at` | `recipe` → `Recipe`, `user` → `User`; пара `(recipe, user)` унікальна |
+| `Follow` | `created_at` | `follower` → `User`, `author` → `User`; пара `(follower, author)` унікальна; `CheckConstraint` забороняє підписку на себе |
+
+### `notifications`
+
+| Модель | Поля | Обмеження |
+|---|---|---|
+| `EmailMessage` | `to_email`, `kind` (`verify_email`, `password_reset`, `like`, `comment`, `follow`, `new_recipe`), `subject`, `body`, `status` (`pending` / `sent` / `failed`), `attempts`, `error`, `created_at`, `sent_at` | індекс `(status, created_at)` для вибірки черги |
+
+Видалення користувача або рецепта каскадно видаляє пов'язані рецепти, кроки, коментарі, лайки, обране й підписки.
+Категорію чи інгредієнт, які використовуються в рецептах, видалити не можна (`PROTECT`).
+
+---
+
 ## API
 
 Ця таблиця — контракт між бекендом і фронтендом. Ендпоінт спершу змінюється тут, а потім у коді.
