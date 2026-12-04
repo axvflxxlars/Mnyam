@@ -359,6 +359,14 @@ def test_hidden_recipe_is_404_for_guest_and_other_user(other_user, hidden_recipe
     assert response.status_code == 404
 
 
+def test_hidden_recipe_is_404_for_edit_and_delete(other_user, hidden_recipe):
+    url = detail_url(hidden_recipe.id)
+    client = client_for(other_user)
+
+    assert client.put(url, {}).status_code == 404
+    assert client.delete(url).status_code == 404
+
+
 def test_hidden_recipe_is_visible_to_author_and_moderator(
     author, moderator, hidden_recipe
 ):

@@ -94,6 +94,15 @@ class Recipe(models.Model):
         verbose_name = "рецепт"
         verbose_name_plural = "рецепти"
         ordering = ["-created_at", "-id"]
+        indexes = [
+            # Список завжди фільтрується за статусом і сортується за датою
+            models.Index(
+                fields=["status", "-created_at"], name="recipe_status_created"
+            ),
+            models.Index(
+                fields=["status", "cooking_time"], name="recipe_status_cooking"
+            ),
+        ]
 
     def __str__(self):
         return self.title

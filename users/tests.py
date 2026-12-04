@@ -41,7 +41,6 @@ def last_link_params():
 @pytest.mark.django_db
 def test_register_creates_user_and_returns_profile(api_client):
     response = register(api_client)
-
     assert response.status_code == 201
     assert response.json() == {
         "id": response.json()["id"],
@@ -409,3 +408,15 @@ def test_error_envelope_keeps_details_for_a_detail_field():
     assert payload["error"] == "Некоректні дані. Перевірте поля запиту."
     assert payload["details"]["detail"] == ["Занадто довго."]
     assert payload["details"]["title"] == ["Порожньо."]
+
+
+def test_login_is_throttled(api_client, user):
+    for _ in range(10):
+        response = api_client.post(
+            LOGIN_URL, {"username": "olena", "password": "wrong"}
+        )
+        assert response.status_code == 401
+
+    response = api_client.post(LOGIN_URL, {"username": "olena", "password": "wrong"})
+
+    assert response.status_code == 429
