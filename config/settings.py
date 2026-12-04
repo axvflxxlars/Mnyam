@@ -123,6 +123,12 @@ CORS_ALLOWED_ORIGINS = [
 FRONTEND_DIR = BASE_DIR / "frontend"
 FRONTEND_URL = os.environ.get("FRONTEND_URL") or "http://127.0.0.1:8000"
 
+# True: лист надсилається одразу після події (реєстрації, лайка, коментаря),
+# а невдалий лишається в черзі для send_email_queue. False: лише черга.
+EMAIL_SEND_IMMEDIATELY = (
+    os.environ.get("EMAIL_SEND_IMMEDIATELY", "True").strip().lower() == "true"
+)
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
