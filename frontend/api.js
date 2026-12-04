@@ -609,8 +609,9 @@ function createRecipeCard(recipe) {
     // заглушку з літерою, що й для рецепта без фото
     image.addEventListener(
       "error",
-      () => image.replaceWith(createPlaceholder(recipe)),
-      { once: true },
+      () => image.replaceWith(createPlaceholder(recipe)), {
+        once: true
+      },
     );
     media.append(image);
   } else {
