@@ -8,16 +8,20 @@ class Comment(models.Model):
         "recipes.Recipe",
         on_delete=models.CASCADE,
         related_name="comments",
+        verbose_name="рецепт",
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="comments",
+        verbose_name="автор",
     )
-    text = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    text = models.TextField(verbose_name="текст")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
 
     class Meta:
+        verbose_name = "коментар"
+        verbose_name_plural = "коментарі"
         ordering = ["created_at", "id"]
 
     def __str__(self):
@@ -29,15 +33,19 @@ class Like(models.Model):
         "recipes.Recipe",
         on_delete=models.CASCADE,
         related_name="likes",
+        verbose_name="рецепт",
     )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="likes",
+        verbose_name="користувач",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
 
     class Meta:
+        verbose_name = "лайк"
+        verbose_name_plural = "лайки"
         constraints = [
             models.UniqueConstraint(
                 fields=["recipe", "user"],
@@ -54,15 +62,19 @@ class Favorite(models.Model):
         "recipes.Recipe",
         on_delete=models.CASCADE,
         related_name="favorites",
+        verbose_name="рецепт",
     )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="favorites",
+        verbose_name="користувач",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="додано")
 
     class Meta:
+        verbose_name = "рецепт в обраному"
+        verbose_name_plural = "обране"
         constraints = [
             models.UniqueConstraint(
                 fields=["recipe", "user"],
@@ -79,15 +91,19 @@ class Follow(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="following_links",
+        verbose_name="підписник",
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="follower_links",
+        verbose_name="автор",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
 
     class Meta:
+        verbose_name = "підписка"
+        verbose_name_plural = "підписки"
         constraints = [
             models.UniqueConstraint(
                 fields=["follower", "author"],

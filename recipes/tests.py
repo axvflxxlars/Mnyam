@@ -554,3 +554,14 @@ def test_tag_search_ignores_case_for_cyrillic(db):
     response = client_for().get(TAGS_URL, {"search": "обід"})
 
     assert response.json()["total"] == 1
+
+
+def test_admin_shows_ukrainian_names(admin_client, recipe):
+    page = admin_client.get("/admin/recipes/recipe/").content.decode()
+
+    assert "Виберіть рецепт" in page
+    assert "Назва" in page
+    assert "Статус" in page
+    index = admin_client.get("/admin/").content.decode()
+    for label in ["Рецепти", "Листи", "Соціальне", "Категорії", "Підписки"]:
+        assert label in index

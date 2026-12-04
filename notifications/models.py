@@ -18,23 +18,26 @@ class EmailMessage(models.Model):
         SENT = "sent", "Надіслано"
         FAILED = "failed", "Помилка"
 
-    to_email = models.EmailField()
-    kind = models.CharField(max_length=20, choices=Kind.choices)
-    subject = models.CharField(max_length=200)
-    body = models.TextField()
+    to_email = models.EmailField(verbose_name="кому")
+    kind = models.CharField(max_length=20, choices=Kind.choices, verbose_name="тип")
+    subject = models.CharField(max_length=200, verbose_name="тема")
+    body = models.TextField(verbose_name="текст")
     status = models.CharField(
         max_length=10,
         choices=Status.choices,
         default=Status.PENDING,
+        verbose_name="статус",
     )
     # Скільки разів команда пробувала надіслати лист
-    attempts = models.PositiveSmallIntegerField(default=0)
+    attempts = models.PositiveSmallIntegerField(default=0, verbose_name="спроби")
     # Текст останньої помилки надсилання
-    error = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    sent_at = models.DateTimeField(null=True, blank=True)
+    error = models.TextField(blank=True, verbose_name="помилка")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
+    sent_at = models.DateTimeField(null=True, blank=True, verbose_name="надіслано")
 
     class Meta:
+        verbose_name = "лист"
+        verbose_name_plural = "листи"
         ordering = ["created_at"]
         indexes = [models.Index(fields=["status", "created_at"])]
 

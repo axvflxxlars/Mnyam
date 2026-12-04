@@ -7,9 +7,11 @@ from django.db import models
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100, unique=True, verbose_name="назва")
 
     class Meta:
+        verbose_name = "категорія"
+        verbose_name_plural = "категорії"
         ordering = ["name"]
 
     def __str__(self):
@@ -17,9 +19,11 @@ class Category(models.Model):
 
 
 class Ingredient(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100, unique=True, verbose_name="назва")
 
     class Meta:
+        verbose_name = "інгредієнт"
+        verbose_name_plural = "інгредієнти"
         ordering = ["name"]
 
     def __str__(self):
@@ -36,44 +40,57 @@ class Recipe(models.Model):
         MEDIUM = "medium", "Середньо"
         HARD = "hard", "Складно"
 
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
+    title = models.CharField(max_length=200, verbose_name="назва")
+    description = models.TextField(blank=True, verbose_name="опис")
     cooking_time = models.PositiveIntegerField(
         validators=[MinValueValidator(1)],
         help_text="Час приготування у хвилинах",
+        verbose_name="час, хв",
     )
     servings = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1)],
+        verbose_name="порції",
     )
     difficulty = models.CharField(
         max_length=10,
         choices=Difficulty.choices,
         default=Difficulty.EASY,
+        verbose_name="складність",
     )
     status = models.CharField(
-        max_length=10, choices=Status.choices, default=Status.PUBLISHED
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PUBLISHED,
+        verbose_name="статус",
     )
-    image_url = models.URLField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    image_url = models.URLField(blank=True, verbose_name="фото (посилання)")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="recipes",
+        verbose_name="автор",
     )
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
         related_name="recipes",
+        verbose_name="категорія",
     )
     ingredients = models.ManyToManyField(
         Ingredient,
         through="RecipeIngredient",
         related_name="recipes",
+        verbose_name="інгредієнти",
     )
-    tags = models.ManyToManyField("Tag", blank=True, related_name="recipes")
+    tags = models.ManyToManyField(
+        "Tag", blank=True, related_name="recipes", verbose_name="теги"
+    )
 
     class Meta:
+        verbose_name = "рецепт"
+        verbose_name_plural = "рецепти"
         ordering = ["-created_at", "-id"]
 
     def __str__(self):
@@ -85,16 +102,22 @@ class RecipeIngredient(models.Model):
         Recipe,
         on_delete=models.CASCADE,
         related_name="recipe_ingredients",
+        verbose_name="рецепт",
     )
     ingredient = models.ForeignKey(
         Ingredient,
         on_delete=models.PROTECT,
         related_name="recipe_ingredients",
+        verbose_name="інгредієнт",
     )
-    amount = models.DecimalField(max_digits=8, decimal_places=2)
-    unit = models.CharField(max_length=20)
+    amount = models.DecimalField(
+        max_digits=8, decimal_places=2, verbose_name="кількість"
+    )
+    unit = models.CharField(max_length=20, verbose_name="одиниця")
 
     class Meta:
+        verbose_name = "інгредієнт рецепта"
+        verbose_name_plural = "інгредієнти рецепта"
         constraints = [
             models.UniqueConstraint(
                 fields=["recipe", "ingredient"],
@@ -111,13 +134,17 @@ class RecipeStep(models.Model):
         Recipe,
         on_delete=models.CASCADE,
         related_name="steps",
+        verbose_name="рецепт",
     )
     order = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1)],
+        verbose_name="номер",
     )
-    text = models.TextField()
+    text = models.TextField(verbose_name="текст")
 
     class Meta:
+        verbose_name = "крок"
+        verbose_name_plural = "кроки"
         ordering = ["order"]
         constraints = [
             models.UniqueConstraint(
@@ -131,9 +158,11 @@ class RecipeStep(models.Model):
 
 
 class Tag(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100, unique=True, verbose_name="назва")
 
     class Meta:
+        verbose_name = "тег"
+        verbose_name_plural = "теги"
         ordering = ["name"]
 
     def __str__(self):
