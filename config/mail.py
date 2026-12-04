@@ -6,7 +6,7 @@
 # показує українські листи закодованими в base64)
 CONSOLE_BACKEND = "notifications.backends.ReadableConsoleEmailBackend"
 SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-# Короткі назви MAILER_BACKEND, як у README й .env.example
+# Короткі назви MAILER_BACKEND: README пропонує їх для швидкого налаштування
 ALIASES = {"console": CONSOLE_BACKEND, "smtp": SMTP_BACKEND}
 
 

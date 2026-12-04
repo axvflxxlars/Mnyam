@@ -211,8 +211,6 @@ def visible_recipe_or_404(request, pk):
 
 
 class RecipeDetailView(APIView):
-    """змінювати — лише автор, видаляти — автор або адміністратор"""
-
     permission_classes = [IsAuthorOrAdminOrReadOnly]
 
     @extend_schema(
@@ -231,7 +229,7 @@ class RecipeDetailView(APIView):
         if recipe.status == Recipe.Status.HIDDEN and (
             recipe.author_id != request.user.id and not request.user.is_staff
         ):
-            raise NotFound(f"Рецепт з id={recipe.pk} не знайдено")
+            raise NotFound(f"Рецепт з id={recipe.pk} не знайдено.")
 
         return Response(RecipeSerializer(recipe, context={"request": request}).data)
 
