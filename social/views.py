@@ -59,9 +59,14 @@ def published_recipes():
 
 
 class RecipeCommentsView(APIView):
-    throttle_classes = [ScopedRateThrottle]
     throttle_scope = "social"
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_throttles(self):
+        # Ліміт соціальних дій стосується лише створення коментаря
+        if self.request.method == "POST":
+            return [ScopedRateThrottle()]
+        return []
 
     @extend_schema(responses={200: CommentPage})
     def get(self, request, pk):

@@ -37,6 +37,15 @@ def client_for(user=None):
     return client
 
 
+@pytest.mark.django_db
+def test_reading_comments_is_not_throttled(borsch):
+    url = COMMENTS_URL.format(borsch.id)
+    client = client_for()
+
+    for _ in range(61):
+        assert client.get(url).status_code == 200
+
+
 @pytest.fixture
 def soups(db):
     return Category.objects.create(name="Супи")
