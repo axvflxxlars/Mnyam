@@ -62,7 +62,11 @@ python -m venv .venv
 | `CORS_ALLOWED_ORIGINS` | адреси фронтенду, запущеного окремим сервером, через кому; за замовчуванням `http://127.0.0.1:5500,http://localhost:5500` |
 | `FRONTEND_URL` | база посилань у листах підтвердження пошти й скидання пароля, за замовчуванням `http://127.0.0.1:8000` (сайт віддає Django) |
 | `EMAIL_SEND_IMMEDIATELY` | `True` — лист надсилається одразу після події; `False` — лише черга й `send_email_queue` |
-| `MAILER_BACKEND` | `console` — листи друкуються в терміналі; для справжньої пошти — SMTP-бекенд Django |
+| `MAILER_BACKEND` | `console` — листи друкуються в терміналі; `smtp` — справжня пошта (див. крок 5) |
+| `EMAIL_HOST`, `EMAIL_PORT` | поштовий сервер для `smtp`, за замовчуванням порт 587 |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | логін і пароль поштового сервера (для Gmail — пароль застосунку) |
+| `EMAIL_USE_TLS`, `EMAIL_USE_SSL` | шифрування: TLS на порту 587 (за замовчуванням) або SSL на порту 465 |
+| `EMAIL_TIMEOUT` | скільки секунд чекати поштовий сервер, за замовчуванням 10 |
 | `DEFAULT_FROM_EMAIL` | адреса відправника листів |
 
 **PostgreSQL (необов'язково).** Запустіть базу з `docker-compose.yml` і вкажіть її в `.env`:
@@ -129,6 +133,28 @@ DATABASE_URL=postgres://mnyam:mnyam@localhost:5432/mnyam
 `* * * * * cd /srv/mnyam && .venv/bin/python manage.py send_email_queue`
 
 З `EMAIL_SEND_IMMEDIATELY=False` у `.env` листи лише ставляться в чергу й надсилаються тільки командою.
+
+**Справжня пошта.** За замовчуванням (`console`) листи лише друкуються в терміналі, де запущено
+`send_email_queue`. Щоб вони приходили в поштову скриньку, вкажіть у `.env` SMTP-сервер. Приклад для Gmail:
+
+1. Увімкніть двоетапну перевірку в акаунті Google.
+2. Створіть пароль застосунку: https://myaccount.google.com/apppasswords.
+3. Допишіть у `.env`:
+
+```
+MAILER_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=ваша.адреса@gmail.com
+EMAIL_HOST_PASSWORD=пароль застосунку з 16 літер
+DEFAULT_FROM_EMAIL=ваша.адреса@gmail.com
+```
+
+4. Перезапустіть `runserver` і зареєструйтеся на сайті — лист підтвердження одразу прийде на вказану пошту.
+
+`.env` не потрапляє в git, тож пароль лишається лише на вашому комп'ютері. Якщо сервер недоступний або
+відхилив логін, лист лишається в черзі з текстом помилки в адмінці й повторюється при наступному запуску.
 
 ### 6. Фронтенд
 
