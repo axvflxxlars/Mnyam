@@ -2,7 +2,9 @@
 # The console backend needs no options; the SMTP backend gets the server
 # address, login and encryption from EMAIL_* variables.
 
-CONSOLE_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Друкує листи в термінал звичайним текстом (стандартний console-бекенд
+# показує українські листи закодованими в base64)
+CONSOLE_BACKEND = "notifications.backends.ReadableConsoleEmailBackend"
 SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 

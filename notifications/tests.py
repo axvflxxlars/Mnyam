@@ -11,6 +11,7 @@ from django.db import transaction
 from users.models import User
 
 from . import services
+from .backends import ReadableConsoleEmailBackend
 from .models import EmailMessage
 from .services import MAX_ATTEMPTS, queue_email, send_queued_emails
 
@@ -306,3 +307,32 @@ def test_send_email_now_ignores_already_sent_letter(olena, taras):
     services.send_email_now(message.pk)
 
     assert len(mail.outbox) == 1
+
+
+# ---------- Читабельний вивід у консоль ----------
+
+
+def test_console_backend_prints_readable_ukrainian_letter():
+    stream = StringIO()
+    backend = ReadableConsoleEmailBackend(stream=stream)
+    letter = mail.EmailMessage(
+        "Підтвердіть пошту для Mnyam",
+        "Вітаємо, olena!\nПерейдіть за посиланням.",
+        "noreply@mnyam.local",
+        ["olena@example.com"],
+    )
+
+    assert backend.send_messages([letter]) == 1
+
+    output = stream.getvalue()
+    assert "Тема: Підтвердіть пошту для Mnyam" in output
+    assert "Кому: olena@example.com" in output
+    assert "Вітаємо, olena!" in output
+    assert "base64" not in output
+
+
+def test_readable_console_backend_is_the_default():
+    from config.mail import CONSOLE_BACKEND, build_mailers
+
+    assert build_mailers({})["default"]["BACKEND"] == CONSOLE_BACKEND
+    assert CONSOLE_BACKEND.endswith("ReadableConsoleEmailBackend")
