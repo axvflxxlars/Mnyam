@@ -8,7 +8,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # postgres:18 тримає дані в /var/lib/postgresql/18/docker і оголошує томом
+      # /var/lib/postgresql, тому старий шлях .../data дані б не зберігав
+      - pgdata:/var/lib/postgresql
 
 volumes:
   pgdata:

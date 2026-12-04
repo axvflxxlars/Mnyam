@@ -42,6 +42,14 @@ def test_command_creates_demo_content():
 
 
 @pytest.mark.django_db
+def test_demo_recipes_pass_model_validation():
+    run_command()
+
+    for recipe in Recipe.objects.select_related("category", "author"):
+        recipe.full_clean()
+
+
+@pytest.mark.django_db
 def test_rerun_survives_duplicate_comment():
     run_command()
     comment = Comment.objects.first()

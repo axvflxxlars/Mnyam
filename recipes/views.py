@@ -121,14 +121,22 @@ def filter_recipes(request, queryset, ignore=()):
 
     ingredients = params.get("ingredients")
     if ingredients:
+        ids = set()
         for raw in ingredients.split(","):
             try:
-                ingredient_id = int(raw)
+                ids.add(int(raw))
             except ValueError:
                 raise ValidationError(
                     "Параметр ingredients має бути списком id через кому."
                 ) from None
-            queryset = queryset.filter(ingredients__id=ingredient_id)
+        # Один JOIN замість JOIN на кожен id: інакше понад 64 повтори
+        # валять запит на "at most 64 tables in a join", а повтори в параметрі
+        # дають той самий результат
+        queryset = queryset.annotate(
+            matched_ingredients=Count(
+                "ingredients", filter=Q(ingredients__id__in=ids), distinct=True
+            )
+        ).filter(matched_ingredients=len(ids))
 
     tag = params.get("tag")
     if tag:

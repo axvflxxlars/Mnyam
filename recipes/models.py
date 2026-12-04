@@ -64,7 +64,9 @@ class Recipe(models.Model):
         default=Status.PUBLISHED,
         verbose_name="статус",
     )
-    image_url = models.URLField(blank=True, verbose_name="фото (посилання)")
+    image_url = models.URLField(
+        blank=True, max_length=500, verbose_name="фото (посилання)"
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
