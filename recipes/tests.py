@@ -392,6 +392,14 @@ def test_filter_by_ingredients_rejects_non_numbers(db):
     assert response.status_code == 400
 
 
+def test_filter_by_ingredients_ignores_repeats(author, soups, beet, cabbage):
+    make_recipe(author, soups, "Борщ", ingredients=[beet, cabbage])
+
+    repeated = ",".join([str(beet.id)] * 65)
+
+    assert list_titles(ingredients=repeated) == ["Борщ"]
+
+
 def test_filter_by_category(author, soups, desserts):
     make_recipe(author, soups, "Борщ")
     make_recipe(author, desserts, "Сирники")
