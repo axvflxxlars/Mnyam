@@ -605,6 +605,13 @@ function createRecipeCard(recipe) {
     image.src = recipe.image_url;
     image.alt = "";
     image.loading = "lazy";
+    // Якщо фото не завантажилося (немає мережі, битий URL), показуємо ту саму
+    // заглушку з літерою, що й для рецепта без фото
+    image.addEventListener(
+      "error",
+      () => image.replaceWith(createPlaceholder(recipe)),
+      { once: true },
+    );
     media.append(image);
   } else {
     media.append(createPlaceholder(recipe));
