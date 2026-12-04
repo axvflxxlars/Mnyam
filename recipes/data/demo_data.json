@@ -1,0 +1,986 @@
+{
+  "authors": [
+    "olena_kukhar",
+    "taras_bake",
+    "marta_green",
+    "andrii_grill"
+  ],
+  "recipes": [
+    {
+      "author": "olena_kukhar",
+      "title": "Борщ український",
+      "category": "Супи",
+      "cooking_time": 120,
+      "difficulty": "medium",
+      "servings": 6,
+      "description": "Класичний червоний борщ на свинячих реберцях, як у бабусі.",
+      "tags": [
+        "традиційне",
+        "обід"
+      ],
+      "ingredients": [
+        {
+          "name": "Свинина",
+          "amount": "0.6",
+          "unit": "кг"
+        },
+        {
+          "name": "Буряк",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Капуста",
+          "amount": "300",
+          "unit": "г"
+        },
+        {
+          "name": "Картопля",
+          "amount": "4",
+          "unit": "шт"
+        },
+        {
+          "name": "Морква",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Томатна паста",
+          "amount": "2",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Часник",
+          "amount": "3",
+          "unit": "зубчики"
+        },
+        {
+          "name": "Сметана",
+          "amount": "100",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Залийте свинину холодною водою, доведіть до кипіння, зніміть піну й варіть годину на малому вогні.",
+        "Наріжте буряк соломкою й тушкуйте з томатною пастою 15 хвилин.",
+        "Обсмажте цибулю з тертою морквою на олії.",
+        "Додайте в бульйон картоплю, через 10 хвилин — капусту.",
+        "Покладіть буряк і засмажку, варіть ще 10 хвилин, наприкінці додайте подрібнений часник.",
+        "Дайте настоятися 20 хвилин і подавайте зі сметаною."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Borscht_with_bread.jpg/960px-Borscht_with_bread.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Juerg Vollmer",
+        "license": "CC BY-SA 2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Borscht_with_bread.jpg"
+      }
+    },
+    {
+      "author": "olena_kukhar",
+      "title": "Вареники з картоплею та смаженою цибулею",
+      "category": "Основні страви",
+      "cooking_time": 90,
+      "difficulty": "medium",
+      "servings": 4,
+      "description": "Ніжне тісто на кефірі й картопляна начинка з хрусткою цибулею.",
+      "tags": [
+        "традиційне",
+        "вегетаріанське"
+      ],
+      "ingredients": [
+        {
+          "name": "Борошно пшеничне",
+          "amount": "500",
+          "unit": "г"
+        },
+        {
+          "name": "Кефір",
+          "amount": "250",
+          "unit": "мл"
+        },
+        {
+          "name": "Яйця",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Картопля",
+          "amount": "6",
+          "unit": "шт"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Вершкове масло",
+          "amount": "50",
+          "unit": "г"
+        },
+        {
+          "name": "Сіль",
+          "amount": "1",
+          "unit": "ч. л."
+        }
+      ],
+      "steps": [
+        "Замісіть тісто з борошна, кефіру, яйця й солі, накрийте на 30 хвилин.",
+        "Зваріть картоплю й розімніть із маслом.",
+        "Обсмажте цибулю до золотого кольору, половину додайте в пюре.",
+        "Розкачайте тісто, виріжте кружечки, покладіть начинку й защипніть.",
+        "Варіть у підсоленій воді 3–4 хвилини після спливання, подавайте з рештою цибулі."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Varenyky_with_Potatoes_-_2026_-01.jpg/960px-Varenyky_with_Potatoes_-_2026_-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "DemieK07",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Varenyky_with_Potatoes_-_2026_-01.jpg"
+      }
+    },
+    {
+      "author": "olena_kukhar",
+      "title": "Сирники зі сметаною",
+      "category": "Сніданки",
+      "cooking_time": 25,
+      "difficulty": "easy",
+      "servings": 3,
+      "description": "Пишні сирники без зайвого борошна.",
+      "tags": [
+        "сніданок",
+        "швидко"
+      ],
+      "ingredients": [
+        {
+          "name": "Сир кисломолочний",
+          "amount": "400",
+          "unit": "г"
+        },
+        {
+          "name": "Яйця",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Борошно пшеничне",
+          "amount": "3",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Цукор",
+          "amount": "2",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Ванільний цукор",
+          "amount": "1",
+          "unit": "пакетик"
+        },
+        {
+          "name": "Сметана",
+          "amount": "100",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Розімніть сир виделкою з яйцем, цукром і ванільним цукром.",
+        "Додайте борошно й сформуйте невеликі сирники.",
+        "Обсмажте на середньому вогні по 3 хвилини з кожного боку.",
+        "Подавайте теплими зі сметаною."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Syrniki_with_fruits.jpg/960px-Syrniki_with_fruits.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Off-shell",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Syrniki_with_fruits.jpg"
+      }
+    },
+    {
+      "author": "olena_kukhar",
+      "title": "Деруни",
+      "category": "Основні страви",
+      "cooking_time": 40,
+      "difficulty": "easy",
+      "servings": 4,
+      "description": "Хрусткі картопляні деруни зі сметаною.",
+      "tags": [
+        "вегетаріанське",
+        "традиційне"
+      ],
+      "ingredients": [
+        {
+          "name": "Картопля",
+          "amount": "8",
+          "unit": "шт"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Яйця",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Борошно пшеничне",
+          "amount": "2",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Олія соняшникова",
+          "amount": "100",
+          "unit": "мл"
+        },
+        {
+          "name": "Сметана",
+          "amount": "150",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Натріть картоплю й цибулю на дрібній тертці, відіжміть сік.",
+        "Додайте яйце, борошно, сіль і перемішайте.",
+        "Смажте на розігрітій олії по 3 хвилини з кожного боку.",
+        "Подавайте одразу зі сметаною."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Potato_pancakes.jpg/960px-Potato_pancakes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Daniel Spils",
+        "license": "CC BY-SA 2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Potato_pancakes.jpg"
+      }
+    },
+    {
+      "author": "taras_bake",
+      "title": "Шарлотка з яблуками",
+      "category": "Випічка",
+      "cooking_time": 60,
+      "difficulty": "easy",
+      "servings": 8,
+      "description": "Найпростіший яблучний пиріг на трьох основних інгредієнтах.",
+      "tags": [
+        "випічка",
+        "до чаю"
+      ],
+      "ingredients": [
+        {
+          "name": "Яблука",
+          "amount": "5",
+          "unit": "шт"
+        },
+        {
+          "name": "Яйця",
+          "amount": "4",
+          "unit": "шт"
+        },
+        {
+          "name": "Цукор",
+          "amount": "200",
+          "unit": "г"
+        },
+        {
+          "name": "Борошно пшеничне",
+          "amount": "200",
+          "unit": "г"
+        },
+        {
+          "name": "Розпушувач",
+          "amount": "1",
+          "unit": "ч. л."
+        }
+      ],
+      "steps": [
+        "Розігрійте духовку до 180 °C.",
+        "Збийте яйця з цукром до пишної світлої маси.",
+        "Обережно вмішайте борошно з розпушувачем.",
+        "Викладіть нарізані яблука у форму й залийте тістом.",
+        "Випікайте 40 хвилин, перевірте готовність дерев'яною шпажкою."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/POL_szarlotka.JPG/960px-POL_szarlotka.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Alina Zienowicz",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:POL_szarlotka.JPG"
+      }
+    },
+    {
+      "author": "taras_bake",
+      "title": "Медовик із заварним кремом",
+      "category": "Десерти",
+      "cooking_time": 180,
+      "difficulty": "hard",
+      "servings": 10,
+      "description": "Багатошаровий торт з медовими коржами й ніжним кремом.",
+      "tags": [
+        "святкове",
+        "випічка"
+      ],
+      "ingredients": [
+        {
+          "name": "Мед",
+          "amount": "3",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Цукор",
+          "amount": "250",
+          "unit": "г"
+        },
+        {
+          "name": "Вершкове масло",
+          "amount": "250",
+          "unit": "г"
+        },
+        {
+          "name": "Яйця",
+          "amount": "4",
+          "unit": "шт"
+        },
+        {
+          "name": "Борошно пшеничне",
+          "amount": "500",
+          "unit": "г"
+        },
+        {
+          "name": "Молоко",
+          "amount": "750",
+          "unit": "мл"
+        },
+        {
+          "name": "Розпушувач",
+          "amount": "1",
+          "unit": "ч. л."
+        }
+      ],
+      "steps": [
+        "На паровій бані розтопіть мед, 150 г цукру й 100 г масла.",
+        "Додайте 2 яйця й розпушувач, потім борошно, замісіть м'яке тісто.",
+        "Розділіть тісто на 8 частин і випечіть тонкі коржі по 5 хвилин при 180 °C.",
+        "Зваріть крем з молока, решти яєць, цукру й 2 ложок борошна, охолодіть і збийте з рештою масла.",
+        "Змастіть коржі кремом, обсипте крихтою й залиште на ніч."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Medovik.jpg/960px-Medovik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Edinburgh blog",
+        "license": "CC BY 2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Medovik.jpg"
+      }
+    },
+    {
+      "author": "taras_bake",
+      "title": "Тонкі млинці на молоці",
+      "category": "Сніданки",
+      "cooking_time": 30,
+      "difficulty": "easy",
+      "servings": 4,
+      "description": "Еластичні млинці, які не рвуться під час перевертання.",
+      "tags": [
+        "сніданок"
+      ],
+      "ingredients": [
+        {
+          "name": "Молоко",
+          "amount": "500",
+          "unit": "мл"
+        },
+        {
+          "name": "Яйця",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Борошно пшеничне",
+          "amount": "200",
+          "unit": "г"
+        },
+        {
+          "name": "Цукор",
+          "amount": "1",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Олія соняшникова",
+          "amount": "2",
+          "unit": "ст. л."
+        }
+      ],
+      "steps": [
+        "Змішайте яйця з цукром і половиною молока.",
+        "Всипте борошно, розмішайте без грудочок, додайте решту молока й олію.",
+        "Дайте тісту постояти 15 хвилин.",
+        "Смажте на розігрітій сковорідці по хвилині з кожного боку."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Pancakes_-_%D0%9D%D0%B0%D0%BB%D0%B8%D1%81%D0%BD%D0%B8%D0%BA%D0%B8.jpg/960px-Pancakes_-_%D0%9D%D0%B0%D0%BB%D0%B8%D1%81%D0%BD%D0%B8%D0%BA%D0%B8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Maksym Kozlenko",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Pancakes_-_%D0%9D%D0%B0%D0%BB%D0%B8%D1%81%D0%BD%D0%B8%D0%BA%D0%B8.jpg"
+      }
+    },
+    {
+      "author": "marta_green",
+      "title": "Салат з печеним буряком і фетою",
+      "category": "Салати",
+      "cooking_time": 50,
+      "difficulty": "easy",
+      "servings": 2,
+      "description": "Солодкий печений буряк, солона фета й лимонна заправка.",
+      "tags": [
+        "вегетаріанське",
+        "легко"
+      ],
+      "ingredients": [
+        {
+          "name": "Буряк",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Фета",
+          "amount": "100",
+          "unit": "г"
+        },
+        {
+          "name": "Оливкова олія",
+          "amount": "2",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Лимон",
+          "amount": "0.5",
+          "unit": "шт"
+        },
+        {
+          "name": "Мед",
+          "amount": "1",
+          "unit": "ч. л."
+        }
+      ],
+      "steps": [
+        "Запечіть буряк у фользі 40 хвилин при 200 °C.",
+        "Охолодіть, очистіть і наріжте кубиками.",
+        "Змішайте олію, лимонний сік і мед.",
+        "Викладіть буряк, покришіть фету й полийте заправкою."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Goat_cheese_and_beet_salad_in_Hungary.jpg/960px-Goat_cheese_and_beet_salad_in_Hungary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Alex Sirac",
+        "license": "CC BY 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Goat_cheese_and_beet_salad_in_Hungary.jpg"
+      }
+    },
+    {
+      "author": "marta_green",
+      "title": "Грецький салат",
+      "category": "Салати",
+      "cooking_time": 15,
+      "difficulty": "easy",
+      "servings": 2,
+      "description": "Свіжі овочі, фета й оливкова олія.",
+      "tags": [
+        "вегетаріанське",
+        "швидко",
+        "легко"
+      ],
+      "ingredients": [
+        {
+          "name": "Помідори",
+          "amount": "3",
+          "unit": "шт"
+        },
+        {
+          "name": "Огірки",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Перець болгарський",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "0.5",
+          "unit": "шт"
+        },
+        {
+          "name": "Фета",
+          "amount": "150",
+          "unit": "г"
+        },
+        {
+          "name": "Оливкова олія",
+          "amount": "3",
+          "unit": "ст. л."
+        }
+      ],
+      "steps": [
+        "Великими шматками наріжте помідори, огірки й перець.",
+        "Додайте тонкі кільця цибулі.",
+        "Покладіть зверху фету й полийте олією."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Greek_Salad_from_Thessaloniki.jpg/960px-Greek_Salad_from_Thessaloniki.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Armineaghayan",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg"
+      }
+    },
+    {
+      "author": "marta_green",
+      "title": "Вівсянка з бананом і медом",
+      "category": "Сніданки",
+      "cooking_time": 10,
+      "difficulty": "easy",
+      "servings": 1,
+      "description": "Ситний сніданок за десять хвилин.",
+      "tags": [
+        "сніданок",
+        "швидко"
+      ],
+      "ingredients": [
+        {
+          "name": "Вівсяні пластівці",
+          "amount": "60",
+          "unit": "г"
+        },
+        {
+          "name": "Молоко",
+          "amount": "200",
+          "unit": "мл"
+        },
+        {
+          "name": "Банан",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Мед",
+          "amount": "1",
+          "unit": "ч. л."
+        }
+      ],
+      "steps": [
+        "Доведіть молоко до кипіння й всипте пластівці.",
+        "Варіть 5 хвилин, помішуючи.",
+        "Додайте нарізаний банан і мед."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Banana_oatmeal.jpg/960px-Banana_oatmeal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Shisma",
+        "license": "CC BY 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_oatmeal.jpg"
+      }
+    },
+    {
+      "author": "marta_green",
+      "title": "Гречка з грибами та цибулею",
+      "category": "Гарніри",
+      "cooking_time": 35,
+      "difficulty": "easy",
+      "servings": 3,
+      "description": "Розсипчаста гречка з підсмаженими печерицями.",
+      "tags": [
+        "вегетаріанське",
+        "обід"
+      ],
+      "ingredients": [
+        {
+          "name": "Гречка",
+          "amount": "200",
+          "unit": "г"
+        },
+        {
+          "name": "Гриби печериці",
+          "amount": "300",
+          "unit": "г"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Вершкове масло",
+          "amount": "30",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Промийте гречку й зваріть у пропорції 1 до 2 під кришкою 15 хвилин.",
+        "Обсмажте цибулю, додайте нарізані гриби й смажте до рум'яності.",
+        "Змішайте гречку з грибами й маслом."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/%D0%93%D1%80%D0%B5%D1%87%D0%BA%D0%B0_%28%D0%BA%D0%B0%D1%88%D0%B0%29.jpg/960px-%D0%93%D1%80%D0%B5%D1%87%D0%BA%D0%B0_%28%D0%BA%D0%B0%D1%88%D0%B0%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Ijon",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D0%BA%D0%B0_(%D0%BA%D0%B0%D1%88%D0%B0).jpg"
+      }
+    },
+    {
+      "author": "andrii_grill",
+      "title": "Курка з овочами в духовці",
+      "category": "Основні страви",
+      "cooking_time": 60,
+      "difficulty": "medium",
+      "servings": 4,
+      "description": "Вечеря на одному деку: соковите філе й запечені овочі.",
+      "tags": [
+        "вечеря"
+      ],
+      "ingredients": [
+        {
+          "name": "Куряче філе",
+          "amount": "600",
+          "unit": "г"
+        },
+        {
+          "name": "Картопля",
+          "amount": "6",
+          "unit": "шт"
+        },
+        {
+          "name": "Кабачок",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Перець болгарський",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Часник",
+          "amount": "4",
+          "unit": "зубчики"
+        },
+        {
+          "name": "Оливкова олія",
+          "amount": "3",
+          "unit": "ст. л."
+        }
+      ],
+      "steps": [
+        "Розігрійте духовку до 200 °C.",
+        "Наріжте овочі великими шматками, перемішайте з олією, сіллю й часником.",
+        "Викладіть на деко разом із філе.",
+        "Запікайте 40 хвилин, на середині перемішайте овочі."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Chicken_and_vegetables%2C_roasted_-_Massachusetts.jpg/960px-Chicken_and_vegetables%2C_roasted_-_Massachusetts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Daderot",
+        "license": "CC0",
+        "source": "https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg"
+      }
+    },
+    {
+      "author": "andrii_grill",
+      "title": "Голубці з м'ясом і рисом",
+      "category": "Основні страви",
+      "cooking_time": 120,
+      "difficulty": "hard",
+      "servings": 6,
+      "description": "Голубці в томатному соусі зі сметаною.",
+      "tags": [
+        "традиційне",
+        "святкове"
+      ],
+      "ingredients": [
+        {
+          "name": "Капуста",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Фарш",
+          "amount": "500",
+          "unit": "г"
+        },
+        {
+          "name": "Рис",
+          "amount": "150",
+          "unit": "г"
+        },
+        {
+          "name": "Цибуля",
+          "amount": "2",
+          "unit": "шт"
+        },
+        {
+          "name": "Морква",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Томатна паста",
+          "amount": "3",
+          "unit": "ст. л."
+        },
+        {
+          "name": "Сметана",
+          "amount": "200",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Зніміть листки капусти й пробланшуйте їх 3 хвилини.",
+        "Відваріть рис до напівготовності й змішайте з фаршем і цибулею.",
+        "Загорніть начинку в листки й щільно викладіть у каструлю.",
+        "Залийте соусом з томатної пасти, моркви й води.",
+        "Тушкуйте під кришкою годину, подавайте зі сметаною."
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Holubtsi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "author": "Stefaniafleur",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Holubtsi.jpg"
+      }
+    },
+    {
+      "author": "andrii_grill",
+      "title": "Лосось з лимоном і зеленню",
+      "category": "Основні страви",
+      "cooking_time": 25,
+      "difficulty": "medium",
+      "servings": 2,
+      "description": "Ніжна риба, запечена з лимоном за двадцять хвилин.",
+      "tags": [
+        "вечеря",
+        "швидко"
+      ],
+      "ingredients": [
+        {
+          "name": "Лосось",
+          "amount": "400",
+          "unit": "г"
+        },
+        {
+          "name": "Лимон",
+          "amount": "1",
+          "unit": "шт"
+        },
+        {
+          "name": "Зелень кропу",
+          "amount": "1",
+          "unit": "пучок"
+        },
+        {
+          "name": "Оливкова олія",
+          "amount": "1",
+          "unit": "ст. л."
+        }
+      ],
+      "steps": [
+        "Покладіть стейки на фольгу, посоліть і полийте олією.",
+        "Зверху викладіть кружальця лимона й кріп.",
+        "Запікайте 15 хвилин при 200 °C."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Baked_salmon_with_dill_and_lemon.jpg/960px-Baked_salmon_with_dill_and_lemon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "MOs810",
+        "license": "CC BY-SA 3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Baked_salmon_with_dill_and_lemon.jpg"
+      }
+    },
+    {
+      "author": "andrii_grill",
+      "title": "Компот з яблук і родзинок",
+      "category": "Напої",
+      "cooking_time": 30,
+      "difficulty": "easy",
+      "servings": 6,
+      "description": "Освіжальний компот, який смакує і теплим, і холодним.",
+      "tags": [
+        "напої"
+      ],
+      "ingredients": [
+        {
+          "name": "Яблука",
+          "amount": "4",
+          "unit": "шт"
+        },
+        {
+          "name": "Родзинки",
+          "amount": "50",
+          "unit": "г"
+        },
+        {
+          "name": "Цукор",
+          "amount": "100",
+          "unit": "г"
+        }
+      ],
+      "steps": [
+        "Наріжте яблука часточками й залийте 2 л води.",
+        "Додайте родзинки й цукор, доведіть до кипіння.",
+        "Варіть 10 хвилин і дайте настоятися під кришкою."
+      ],
+      "photo": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Ukrainian_uzvar.jpg/960px-Ukrainian_uzvar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "author": "Ijon",
+        "license": "CC BY 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Ukrainian_uzvar.jpg"
+      }
+    }
+  ],
+  "hidden_recipe": {
+    "author": "andrii_grill",
+    "title": "Найкращий рецепт! Деталі на моєму сайті",
+    "category": "Основні страви",
+    "cooking_time": 5,
+    "difficulty": "easy",
+    "servings": 1,
+    "description": "Переходьте за посиланням у профілі, там знижки!",
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Сіль",
+        "amount": "1",
+        "unit": "дрібка"
+      }
+    ],
+    "steps": [
+      "Підпишіться на мій канал."
+    ]
+  },
+  "follows": [
+    {
+      "follower": "olena_kukhar",
+      "author": "taras_bake"
+    },
+    {
+      "follower": "olena_kukhar",
+      "author": "marta_green"
+    },
+    {
+      "follower": "taras_bake",
+      "author": "olena_kukhar"
+    },
+    {
+      "follower": "marta_green",
+      "author": "olena_kukhar"
+    },
+    {
+      "follower": "andrii_grill",
+      "author": "olena_kukhar"
+    },
+    {
+      "follower": "andrii_grill",
+      "author": "marta_green"
+    }
+  ],
+  "likes": [
+    {
+      "recipe": "Борщ український",
+      "users": [
+        "taras_bake",
+        "marta_green",
+        "andrii_grill"
+      ]
+    },
+    {
+      "recipe": "Медовик із заварним кремом",
+      "users": [
+        "olena_kukhar",
+        "marta_green",
+        "andrii_grill"
+      ]
+    },
+    {
+      "recipe": "Сирники зі сметаною",
+      "users": [
+        "taras_bake",
+        "marta_green"
+      ]
+    },
+    {
+      "recipe": "Шарлотка з яблуками",
+      "users": [
+        "olena_kukhar",
+        "andrii_grill"
+      ]
+    },
+    {
+      "recipe": "Грецький салат",
+      "users": [
+        "olena_kukhar"
+      ]
+    },
+    {
+      "recipe": "Курка з овочами в духовці",
+      "users": [
+        "olena_kukhar",
+        "taras_bake"
+      ]
+    },
+    {
+      "recipe": "Вареники з картоплею та смаженою цибулею",
+      "users": [
+        "andrii_grill"
+      ]
+    }
+  ],
+  "favorites": [
+    {
+      "user": "olena_kukhar",
+      "recipe": "Медовик із заварним кремом"
+    },
+    {
+      "user": "olena_kukhar",
+      "recipe": "Грецький салат"
+    },
+    {
+      "user": "taras_bake",
+      "recipe": "Борщ український"
+    },
+    {
+      "user": "marta_green",
+      "recipe": "Сирники зі сметаною"
+    }
+  ],
+  "comments": [
+    {
+      "recipe": "Борщ український",
+      "author": "taras_bake",
+      "text": "Готував на вихідних — смак як у дитинстві!"
+    },
+    {
+      "recipe": "Борщ український",
+      "author": "marta_green",
+      "text": "А якщо без м'яса, на квасолі, теж вийде добре?"
+    },
+    {
+      "recipe": "Борщ український",
+      "author": "olena_kukhar",
+      "text": "Марто, так, просто додайте більше овочів і ложку оцту."
+    },
+    {
+      "recipe": "Медовик із заварним кремом",
+      "author": "olena_kukhar",
+      "text": "Довго, але воно того варте. Коржі вийшли дуже тонкі."
+    },
+    {
+      "recipe": "Сирники зі сметаною",
+      "author": "andrii_grill",
+      "text": "Діти з'їли все за п'ять хвилин."
+    },
+    {
+      "recipe": "Шарлотка з яблуками",
+      "author": "marta_green",
+      "text": "Додала корицю — дуже рекомендую."
+    },
+    {
+      "recipe": "Курка з овочами в духовці",
+      "author": "taras_bake",
+      "text": "Ідеальна вечеря після роботи, дякую!"
+    }
+  ]
+}

@@ -24,6 +24,9 @@ ALLOWED_HOSTS = [
 ]
 
 INSTALLED_APPS = [
+    # users стоїть першим, щоб його createsuperuser (з перевіркою зайнятої пошти)
+    # замінював стандартну команду з django.contrib.auth
+    "users.apps.UsersConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -35,7 +38,6 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "drf_spectacular",
-    "users.apps.UsersConfig",
     "recipes.apps.RecipesConfig",
     "social.apps.SocialConfig",
     "notifications.apps.NotificationsConfig",

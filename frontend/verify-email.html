@@ -3,21 +3,21 @@
   <head>
     <meta charset="UTF-8">
     <script>
-      // Тема виставляється до першого малювання, інакше сторінка блимне світлим
-      (function () {
-        var saved = null;
-        try {
-          saved = localStorage.getItem("theme");
-        } catch (error) {
-          // приватний режим: сховище може кидати SecurityError
-        }
-        var dark = saved
-          ? saved === "dark"
-          : window.matchMedia("(prefers-color-scheme: dark)").matches;
-        if (dark) {
-          document.documentElement.dataset.theme = "dark";
-        }
-      })();
+        // Тема виставляється до першого малювання, інакше сторінка блимне світлим
+        (function() {
+            var saved = null;
+            try {
+                saved = localStorage.getItem("theme");
+            } catch (error) {
+                // приватний режим: сховище може кидати SecurityError
+            }
+            var dark = saved ?
+                saved === "dark" :
+                window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (dark) {
+                document.documentElement.dataset.theme = "dark";
+            }
+        })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Підтвердження пошти — Mnyam</title>
@@ -38,7 +38,6 @@
         <a id="next-link" class="button" href="index.html" hidden>До рецептів</a>
       </section>
     </main>
-    <script src="mock.js"></script>
     <script src="api.js"></script>
     <script src="verify-email.js"></script>
   </body>

@@ -1,11 +1,14 @@
-# Fills a fresh database with demo content for a presentation: four authors,
-# recipes with ingredients and steps, likes, comments, favorites and follows.
+# Fills a fresh database with demo content for a presentation: authors,
+# recipes with ingredients, steps and photos, likes, comments, favorites and
+# follows. The content lives in recipes/data/demo_data.json.
 # Safe to rerun: existing users and recipes are kept, nothing is duplicated.
+import json
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -21,449 +24,39 @@ from social.models import Comment, Favorite, Follow, Like
 from users.models import User
 
 DEFAULT_PASSWORD = "Mnyam2026!"
+DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "demo_data.json"
 
-AUTHORS = ["olena_kukhar", "taras_bake", "marta_green", "andrii_grill"]
 
-# Автор, назва, категорія, хвилини, складність, порції, опис, теги,
-# інгредієнти (назва, кількість, одиниця), кроки
-RECIPES = [
-    (
-        "olena_kukhar",
-        "Борщ український",
-        "Супи",
-        120,
-        "medium",
-        6,
-        "Класичний червоний борщ на свинячих реберцях, як у бабусі.",
-        ["традиційне", "обід"],
-        [
-            ("Свинина", "0.6", "кг"),
-            ("Буряк", "2", "шт"),
-            ("Капуста", "300", "г"),
-            ("Картопля", "4", "шт"),
-            ("Морква", "1", "шт"),
-            ("Цибуля", "1", "шт"),
-            ("Томатна паста", "2", "ст. л."),
-            ("Часник", "3", "зубчики"),
-            ("Сметана", "100", "г"),
-        ],
-        [
-            "Залийте свинину холодною водою, доведіть до кипіння, зніміть піну "
-            "й варіть годину на малому вогні.",
-            "Наріжте буряк соломкою й тушкуйте з томатною пастою 15 хвилин.",
-            "Обсмажте цибулю з тертою морквою на олії.",
-            "Додайте в бульйон картоплю, через 10 хвилин — капусту.",
-            "Покладіть буряк і засмажку, варіть ще 10 хвилин, наприкінці "
-            "додайте подрібнений часник.",
-            "Дайте настоятися 20 хвилин і подавайте зі сметаною.",
-        ],
-    ),
-    (
-        "olena_kukhar",
-        "Вареники з картоплею та смаженою цибулею",
-        "Основні страви",
-        90,
-        "medium",
-        4,
-        "Ніжне тісто на кефірі й картопляна начинка з хрусткою цибулею.",
-        ["традиційне", "вегетаріанське"],
-        [
-            ("Борошно пшеничне", "500", "г"),
-            ("Кефір", "250", "мл"),
-            ("Яйця", "1", "шт"),
-            ("Картопля", "6", "шт"),
-            ("Цибуля", "2", "шт"),
-            ("Вершкове масло", "50", "г"),
-            ("Сіль", "1", "ч. л."),
-        ],
-        [
-            "Замісіть тісто з борошна, кефіру, яйця й солі, накрийте на 30 хвилин.",
-            "Зваріть картоплю й розімніть із маслом.",
-            "Обсмажте цибулю до золотого кольору, половину додайте в пюре.",
-            "Розкачайте тісто, виріжте кружечки, покладіть начинку й защипніть.",
-            "Варіть у підсоленій воді 3–4 хвилини після спливання, подавайте "
-            "з рештою цибулі.",
-        ],
-    ),
-    (
-        "olena_kukhar",
-        "Сирники зі сметаною",
-        "Сніданки",
-        25,
-        "easy",
-        3,
-        "Пишні сирники без зайвого борошна.",
-        ["сніданок", "швидко"],
-        [
-            ("Сир кисломолочний", "400", "г"),
-            ("Яйця", "1", "шт"),
-            ("Борошно пшеничне", "3", "ст. л."),
-            ("Цукор", "2", "ст. л."),
-            ("Ванільний цукор", "1", "пакетик"),
-            ("Сметана", "100", "г"),
-        ],
-        [
-            "Розімніть сир виделкою з яйцем, цукром і ванільним цукром.",
-            "Додайте борошно й сформуйте невеликі сирники.",
-            "Обсмажте на середньому вогні по 3 хвилини з кожного боку.",
-            "Подавайте теплими зі сметаною.",
-        ],
-    ),
-    (
-        "olena_kukhar",
-        "Деруни",
-        "Основні страви",
-        40,
-        "easy",
-        4,
-        "Хрусткі картопляні деруни зі сметаною.",
-        ["вегетаріанське", "традиційне"],
-        [
-            ("Картопля", "8", "шт"),
-            ("Цибуля", "1", "шт"),
-            ("Яйця", "1", "шт"),
-            ("Борошно пшеничне", "2", "ст. л."),
-            ("Олія соняшникова", "100", "мл"),
-            ("Сметана", "150", "г"),
-        ],
-        [
-            "Натріть картоплю й цибулю на дрібній тертці, відіжміть сік.",
-            "Додайте яйце, борошно, сіль і перемішайте.",
-            "Смажте на розігрітій олії по 3 хвилини з кожного боку.",
-            "Подавайте одразу зі сметаною.",
-        ],
-    ),
-    (
-        "taras_bake",
-        "Шарлотка з яблуками",
-        "Випічка",
-        60,
-        "easy",
-        8,
-        "Найпростіший яблучний пиріг на трьох основних інгредієнтах.",
-        ["випічка", "до чаю"],
-        [
-            ("Яблука", "5", "шт"),
-            ("Яйця", "4", "шт"),
-            ("Цукор", "200", "г"),
-            ("Борошно пшеничне", "200", "г"),
-            ("Розпушувач", "1", "ч. л."),
-        ],
-        [
-            "Розігрійте духовку до 180 °C.",
-            "Збийте яйця з цукром до пишної світлої маси.",
-            "Обережно вмішайте борошно з розпушувачем.",
-            "Викладіть нарізані яблука у форму й залийте тістом.",
-            "Випікайте 40 хвилин, перевірте готовність дерев'яною шпажкою.",
-        ],
-    ),
-    (
-        "taras_bake",
-        "Медовик із заварним кремом",
-        "Десерти",
-        180,
-        "hard",
-        10,
-        "Багатошаровий торт з медовими коржами й ніжним кремом.",
-        ["святкове", "випічка"],
-        [
-            ("Мед", "3", "ст. л."),
-            ("Цукор", "250", "г"),
-            ("Вершкове масло", "250", "г"),
-            ("Яйця", "4", "шт"),
-            ("Борошно пшеничне", "500", "г"),
-            ("Молоко", "750", "мл"),
-            ("Розпушувач", "1", "ч. л."),
-        ],
-        [
-            "На паровій бані розтопіть мед, 150 г цукру й 100 г масла.",
-            "Додайте 2 яйця й розпушувач, потім борошно, замісіть м'яке тісто.",
-            "Розділіть тісто на 8 частин і випечіть тонкі коржі по 5 хвилин при 180 °C.",
-            "Зваріть крем з молока, решти яєць, цукру й 2 ложок борошна, "
-            "охолодіть і збийте з рештою масла.",
-            "Змастіть коржі кремом, обсипте крихтою й залиште на ніч.",
-        ],
-    ),
-    (
-        "taras_bake",
-        "Тонкі млинці на молоці",
-        "Сніданки",
-        30,
-        "easy",
-        4,
-        "Еластичні млинці, які не рвуться під час перевертання.",
-        ["сніданок"],
-        [
-            ("Молоко", "500", "мл"),
-            ("Яйця", "2", "шт"),
-            ("Борошно пшеничне", "200", "г"),
-            ("Цукор", "1", "ст. л."),
-            ("Олія соняшникова", "2", "ст. л."),
-        ],
-        [
-            "Змішайте яйця з цукром і половиною молока.",
-            "Всипте борошно, розмішайте без грудочок, додайте решту молока й олію.",
-            "Дайте тісту постояти 15 хвилин.",
-            "Смажте на розігрітій сковорідці по хвилині з кожного боку.",
-        ],
-    ),
-    (
-        "marta_green",
-        "Салат з печеним буряком і фетою",
-        "Салати",
-        50,
-        "easy",
-        2,
-        "Солодкий печений буряк, солона фета й лимонна заправка.",
-        ["вегетаріанське", "легко"],
-        [
-            ("Буряк", "2", "шт"),
-            ("Фета", "100", "г"),
-            ("Оливкова олія", "2", "ст. л."),
-            ("Лимон", "0.5", "шт"),
-            ("Мед", "1", "ч. л."),
-        ],
-        [
-            "Запечіть буряк у фользі 40 хвилин при 200 °C.",
-            "Охолодіть, очистіть і наріжте кубиками.",
-            "Змішайте олію, лимонний сік і мед.",
-            "Викладіть буряк, покришіть фету й полийте заправкою.",
-        ],
-    ),
-    (
-        "marta_green",
-        "Грецький салат",
-        "Салати",
-        15,
-        "easy",
-        2,
-        "Свіжі овочі, фета й оливкова олія.",
-        ["вегетаріанське", "швидко", "легко"],
-        [
-            ("Помідори", "3", "шт"),
-            ("Огірки", "2", "шт"),
-            ("Перець болгарський", "1", "шт"),
-            ("Цибуля", "0.5", "шт"),
-            ("Фета", "150", "г"),
-            ("Оливкова олія", "3", "ст. л."),
-        ],
-        [
-            "Великими шматками наріжте помідори, огірки й перець.",
-            "Додайте тонкі кільця цибулі.",
-            "Покладіть зверху фету й полийте олією.",
-        ],
-    ),
-    (
-        "marta_green",
-        "Вівсянка з бананом і медом",
-        "Сніданки",
-        10,
-        "easy",
-        1,
-        "Ситний сніданок за десять хвилин.",
-        ["сніданок", "швидко"],
-        [
-            ("Вівсяні пластівці", "60", "г"),
-            ("Молоко", "200", "мл"),
-            ("Банан", "1", "шт"),
-            ("Мед", "1", "ч. л."),
-        ],
-        [
-            "Доведіть молоко до кипіння й всипте пластівці.",
-            "Варіть 5 хвилин, помішуючи.",
-            "Додайте нарізаний банан і мед.",
-        ],
-    ),
-    (
-        "marta_green",
-        "Гречка з грибами та цибулею",
-        "Гарніри",
-        35,
-        "easy",
-        3,
-        "Розсипчаста гречка з підсмаженими печерицями.",
-        ["вегетаріанське", "обід"],
-        [
-            ("Гречка", "200", "г"),
-            ("Гриби печериці", "300", "г"),
-            ("Цибуля", "1", "шт"),
-            ("Вершкове масло", "30", "г"),
-        ],
-        [
-            "Промийте гречку й зваріть у пропорції 1 до 2 під кришкою 15 хвилин.",
-            "Обсмажте цибулю, додайте нарізані гриби й смажте до рум'яності.",
-            "Змішайте гречку з грибами й маслом.",
-        ],
-    ),
-    (
-        "andrii_grill",
-        "Курка з овочами в духовці",
-        "Основні страви",
-        60,
-        "medium",
-        4,
-        "Вечеря на одному деку: соковите філе й запечені овочі.",
-        ["вечеря"],
-        [
-            ("Куряче філе", "600", "г"),
-            ("Картопля", "6", "шт"),
-            ("Кабачок", "1", "шт"),
-            ("Перець болгарський", "2", "шт"),
-            ("Часник", "4", "зубчики"),
-            ("Оливкова олія", "3", "ст. л."),
-        ],
-        [
-            "Розігрійте духовку до 200 °C.",
-            "Наріжте овочі великими шматками, перемішайте з олією, сіллю й часником.",
-            "Викладіть на деко разом із філе.",
-            "Запікайте 40 хвилин, на середині перемішайте овочі.",
-        ],
-    ),
-    (
-        "andrii_grill",
-        "Голубці з м'ясом і рисом",
-        "Основні страви",
-        120,
-        "hard",
-        6,
-        "Голубці в томатному соусі зі сметаною.",
-        ["традиційне", "святкове"],
-        [
-            ("Капуста", "1", "шт"),
-            ("Фарш", "500", "г"),
-            ("Рис", "150", "г"),
-            ("Цибуля", "2", "шт"),
-            ("Морква", "1", "шт"),
-            ("Томатна паста", "3", "ст. л."),
-            ("Сметана", "200", "г"),
-        ],
-        [
-            "Зніміть листки капусти й пробланшуйте їх 3 хвилини.",
-            "Відваріть рис до напівготовності й змішайте з фаршем і цибулею.",
-            "Загорніть начинку в листки й щільно викладіть у каструлю.",
-            "Залийте соусом з томатної пасти, моркви й води.",
-            "Тушкуйте під кришкою годину, подавайте зі сметаною.",
-        ],
-    ),
-    (
-        "andrii_grill",
-        "Лосось з лимоном і зеленню",
-        "Основні страви",
-        25,
-        "medium",
-        2,
-        "Ніжна риба, запечена з лимоном за двадцять хвилин.",
-        ["вечеря", "швидко"],
-        [
-            ("Лосось", "400", "г"),
-            ("Лимон", "1", "шт"),
-            ("Зелень кропу", "1", "пучок"),
-            ("Оливкова олія", "1", "ст. л."),
-        ],
-        [
-            "Покладіть стейки на фольгу, посоліть і полийте олією.",
-            "Зверху викладіть кружальця лимона й кріп.",
-            "Запікайте 15 хвилин при 200 °C.",
-        ],
-    ),
-    (
-        "andrii_grill",
-        "Компот з яблук і родзинок",
-        "Напої",
-        30,
-        "easy",
-        6,
-        "Освіжальний компот, який смакує і теплим, і холодним.",
-        ["напої"],
-        [
-            ("Яблука", "4", "шт"),
-            ("Родзинки", "50", "г"),
-            ("Цукор", "100", "г"),
-        ],
-        [
-            "Наріжте яблука часточками й залийте 2 л води.",
-            "Додайте родзинки й цукор, доведіть до кипіння.",
-            "Варіть 10 хвилин і дайте настоятися під кришкою.",
-        ],
-    ),
-]
-
-# Рецепт для показу модерації: адміністратор його вже приховав
-HIDDEN_RECIPE = (
-    "andrii_grill",
-    "Найкращий рецепт! Деталі на моєму сайті",
-    "Основні страви",
-    5,
-    "easy",
-    1,
-    "Переходьте за посиланням у профілі, там знижки!",
-    [],
-    [("Сіль", "1", "дрібка")],
-    ["Підпишіться на мій канал."],
-)
-
-FOLLOWS = [
-    ("olena_kukhar", "taras_bake"),
-    ("olena_kukhar", "marta_green"),
-    ("taras_bake", "olena_kukhar"),
-    ("marta_green", "olena_kukhar"),
-    ("andrii_grill", "olena_kukhar"),
-    ("andrii_grill", "marta_green"),
-]
-
-# Хто що вподобав: так у каталозі з'являються популярні рецепти
-LIKES = {
-    "Борщ український": ["taras_bake", "marta_green", "andrii_grill"],
-    "Медовик із заварним кремом": ["olena_kukhar", "marta_green", "andrii_grill"],
-    "Сирники зі сметаною": ["taras_bake", "marta_green"],
-    "Шарлотка з яблуками": ["olena_kukhar", "andrii_grill"],
-    "Грецький салат": ["olena_kukhar"],
-    "Курка з овочами в духовці": ["olena_kukhar", "taras_bake"],
-    "Вареники з картоплею та смаженою цибулею": ["andrii_grill"],
-}
-
-FAVORITES = [
-    ("olena_kukhar", "Медовик із заварним кремом"),
-    ("olena_kukhar", "Грецький салат"),
-    ("taras_bake", "Борщ український"),
-    ("marta_green", "Сирники зі сметаною"),
-]
-
-COMMENTS = [
-    ("Борщ український", "taras_bake", "Готував на вихідних — смак як у дитинстві!"),
-    (
-        "Борщ український",
-        "marta_green",
-        "А якщо без м'яса, на квасолі, теж вийде добре?",
-    ),
-    (
-        "Борщ український",
-        "olena_kukhar",
-        "Марто, так, просто додайте більше овочів і ложку оцту.",
-    ),
-    (
-        "Медовик із заварним кремом",
-        "olena_kukhar",
-        "Довго, але воно того варте. Коржі вийшли дуже тонкі.",
-    ),
-    ("Сирники зі сметаною", "andrii_grill", "Діти з'їли все за п'ять хвилин."),
-    (
-        "Шарлотка з яблуками",
-        "marta_green",
-        "Додала корицю — дуже рекомендую.",
-    ),
-    (
-        "Курка з овочами в духовці",
-        "taras_bake",
-        "Ідеальна вечеря після роботи, дякую!",
-    ),
-]
+def read_demo_data(path=DATA_FILE):
+    """Демо-дані з JSON. Формат описано в recipes/data/README.md."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise CommandError(f"Не вдалося прочитати {path}: {error}") from error
+    required = ["authors", "recipes", "hidden_recipe", "follows", "likes"]
+    required += ["favorites", "comments"]
+    missing = [key for key in required if key not in data]
+    if missing:
+        raise CommandError(f"У {path} бракує полів: {', '.join(missing)}.")
+    authors = set(data["authors"])
+    titles = {recipe["title"] for recipe in data["recipes"]}
+    for recipe in [*data["recipes"], data["hidden_recipe"]]:
+        if recipe["author"] not in authors:
+            raise CommandError(
+                f"Рецепт «{recipe['title']}»: автора {recipe['author']} "
+                "немає в authors."
+            )
+    for item in data["likes"] + data["favorites"] + data["comments"]:
+        if item["recipe"] not in titles:
+            raise CommandError(f"Рецепта «{item['recipe']}» немає в recipes.")
+    return data
 
 
 class Command(BaseCommand):
     help = (
-        "Наповнює базу демо-даними: автори, рецепти, лайки, коментарі, "
-        "обране й підписки. Повторний запуск нічого не дублює."
+        "Наповнює базу демо-даними з recipes/data/demo_data.json: автори, "
+        "рецепти з фото, лайки, коментарі, обране й підписки. "
+        "Повторний запуск нічого не дублює."
     )
 
     def add_arguments(self, parser):
@@ -475,21 +68,29 @@ class Command(BaseCommand):
                 f"{DEFAULT_PASSWORD}). Паролі наявних не змінюються."
             ),
         )
+        parser.add_argument(
+            "--file",
+            default=str(DATA_FILE),
+            help="JSON з демо-даними (за замовчуванням recipes/data/demo_data.json).",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        data = read_demo_data(options["file"])
         call_command("load_reference_data", stdout=self.stdout)
         # Довідники одним запитом, а не запитом на кожен інгредієнт
         self.categories = {item.name: item for item in Category.objects.all()}
         self.ingredients = {item.name: item for item in Ingredient.objects.all()}
 
-        users, new_users = self._users(options["password"])
+        users, new_users = self._users(data["authors"], options["password"])
         now = timezone.now()
         recipes = {}
-        for index, data in enumerate(RECIPES):
-            recipe, _ = self._recipe(users, data, now - timedelta(days=index))
+        for index, item in enumerate(data["recipes"]):
+            recipe, _ = self._recipe(users, item, now - timedelta(days=index))
             recipes[recipe.title] = recipe
-        hidden, created = self._recipe(users, HIDDEN_RECIPE, now - timedelta(hours=1))
+        hidden, created = self._recipe(
+            users, data["hidden_recipe"], now - timedelta(hours=1)
+        )
         # Ховаємо лише щойно створений рецепт: якщо адмін його вже опублікував,
         # повторний запуск це рішення не скасовує
         if created:
@@ -497,21 +98,24 @@ class Command(BaseCommand):
 
         # ignore_conflicts: наявні записи пропускаються завдяки унікальності в базі
         Follow.objects.bulk_create(
-            [Follow(follower=users[a], author=users[b]) for a, b in FOLLOWS],
+            [
+                Follow(follower=users[item["follower"]], author=users[item["author"]])
+                for item in data["follows"]
+            ],
             ignore_conflicts=True,
         )
         Like.objects.bulk_create(
             [
-                Like(recipe=recipes[title], user=users[name])
-                for title, names in LIKES.items()
-                for name in names
+                Like(recipe=recipes[item["recipe"]], user=users[name])
+                for item in data["likes"]
+                for name in item["users"]
             ],
             ignore_conflicts=True,
         )
         Favorite.objects.bulk_create(
             [
-                Favorite(recipe=recipes[title], user=users[name])
-                for name, title in FAVORITES
+                Favorite(recipe=recipes[item["recipe"]], user=users[item["user"]])
+                for item in data["favorites"]
             ],
             ignore_conflicts=True,
         )
@@ -524,9 +128,14 @@ class Command(BaseCommand):
         )
         Comment.objects.bulk_create(
             [
-                Comment(recipe=recipes[title], author=users[name], text=text)
-                for title, name, text in COMMENTS
-                if (recipes[title].pk, users[name].pk, text) not in existing
+                Comment(
+                    recipe=recipes[item["recipe"]],
+                    author=users[item["author"]],
+                    text=item["text"],
+                )
+                for item in data["comments"]
+                if (recipes[item["recipe"]].pk, users[item["author"]].pk, item["text"])
+                not in existing
             ]
         )
 
@@ -543,11 +152,11 @@ class Command(BaseCommand):
         )
 
     @staticmethod
-    def _users(password):
+    def _users(names, password):
         users = {
-            user.username: user for user in User.objects.filter(username__in=AUTHORS)
+            user.username: user for user in User.objects.filter(username__in=names)
         }
-        new_users = [name for name in AUTHORS if name not in users]
+        new_users = [name for name in names if name not in users]
         for name in new_users:
             user = User(username=name, email=f"{name}@example.com", email_verified=True)
             user.set_password(password)
@@ -555,32 +164,28 @@ class Command(BaseCommand):
             users[name] = user
         return users, new_users
 
-    def _recipe(self, users, data, created_at):
+    def _recipe(self, users, item, created_at):
         """Повертає (рецепт, чи щойно створений)."""
-        (
-            author,
-            title,
-            category,
-            minutes,
-            difficulty,
-            servings,
-            description,
-            tags,
-            ingredients,
-            steps,
-        ) = data
-        existing = Recipe.objects.filter(author=users[author], title=title).first()
+        photo_url = item.get("photo", {}).get("url", "")
+        existing = Recipe.objects.filter(
+            author=users[item["author"]], title=item["title"]
+        ).first()
         if existing:
+            # Рецепти з попередніх запусків отримують фото, але фото, яке
+            # вже задав автор чи адмін, не перезаписуємо
+            if photo_url and not existing.image_url:
+                Recipe.objects.filter(pk=existing.pk).update(image_url=photo_url)
             return existing, False
 
         recipe = Recipe.objects.create(
-            author=users[author],
-            title=title,
-            category=self.categories[category],
-            cooking_time=minutes,
-            difficulty=difficulty,
-            servings=servings,
-            description=description,
+            author=users[item["author"]],
+            title=item["title"],
+            category=self.categories[item["category"]],
+            cooking_time=item["cooking_time"],
+            difficulty=item["difficulty"],
+            servings=item["servings"],
+            description=item["description"],
+            image_url=photo_url,
         )
         # auto_now_add не дає задати дату під час створення, тому оновлюємо окремо:
         # так рецепти в каталозі мають різні дати, а не одну хвилину
@@ -588,15 +193,17 @@ class Command(BaseCommand):
         RecipeIngredient.objects.bulk_create(
             RecipeIngredient(
                 recipe=recipe,
-                ingredient=self.ingredients[name],
-                amount=Decimal(amount),
-                unit=unit,
+                ingredient=self.ingredients[ingredient["name"]],
+                amount=Decimal(ingredient["amount"]),
+                unit=ingredient["unit"],
             )
-            for name, amount, unit in ingredients
+            for ingredient in item["ingredients"]
         )
         RecipeStep.objects.bulk_create(
             RecipeStep(recipe=recipe, order=number, text=text)
-            for number, text in enumerate(steps, start=1)
+            for number, text in enumerate(item["steps"], start=1)
         )
-        recipe.tags.set(Tag.objects.get_or_create(name=name)[0] for name in tags)
+        recipe.tags.set(
+            Tag.objects.get_or_create(name=name)[0] for name in item["tags"]
+        )
         return recipe, True

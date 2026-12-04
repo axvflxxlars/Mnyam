@@ -206,10 +206,10 @@ async function collectRecipe() {
   const recipe = {
     title: String(data.get("title")).trim(),
     description: String(data.get("description")).trim(),
-    category_id: Number(data.get("category_id")) || null,
+    category_id: numberOrNull(data.get("category_id")),
     difficulty: data.get("difficulty"),
-    cooking_time: Number(data.get("cooking_time")) || null,
-    servings: Number(data.get("servings")) || null,
+    cooking_time: numberOrNull(data.get("cooking_time")),
+    servings: numberOrNull(data.get("servings")),
     image_url: String(data.get("image_url")).trim(),
     tags,
     ingredients,
@@ -221,6 +221,13 @@ async function collectRecipe() {
   };
 }
 
+// Порожнє поле — null, інакше число. 0 лишається нулем, і сервер відповість
+// «має бути не менше 1», а не «поле не може бути порожнім»
+function numberOrNull(value) {
+  const text = String(value ?? "").trim();
+  return text === "" ? null : Number(text);
+}
+
 // Помилки кроків від сервера приходять за номером: { "0": ["..."] }
 function readableErrors(details) {
   const result = {
@@ -230,10 +237,13 @@ function readableErrors(details) {
     result.steps = Object.entries(result.steps)
       .map(([index, messages]) => `Крок ${Number(index) + 1}: ${formatMessages(messages)}`);
   }
-  if (Array.isArray(result.ingredients) && result.ingredients.some((item) => item && typeof item === "object")) {
-    result.ingredients = result.ingredients
-      .map((item, index) => (item && Object.keys(item).length ?
-        `Інгредієнт ${index + 1}: ${formatMessages(Object.values(item))}` :
+  // Помилки інгредієнтів бувають списком [{...}, {}] або об'єктом за номером {"0": {...}}
+  const ingredients = result.ingredients;
+  if (ingredients && typeof ingredients === "object" &&
+    Object.values(ingredients).some((item) => item && typeof item === "object" && !Array.isArray(item))) {
+    result.ingredients = Object.entries(ingredients)
+      .map(([index, item]) => (item && Object.keys(item).length ?
+        `Інгредієнт ${Number(index) + 1}: ${formatMessages(Object.values(item))}` :
         ""))
       .filter(Boolean);
   }
@@ -288,7 +298,7 @@ form.addEventListener("submit", async (event) => {
       submitButton.disabled = false;
       return;
     }
-    sessionStorage.removeItem(DRAFT_KEY);
+    draftRemove(DRAFT_KEY);
     location.href = `recipe.html?id=${body.id}`;
   } catch (error) {
     setStatus("Сервер недоступний. Спробуйте ще раз.", true);
@@ -321,7 +331,7 @@ function saveDraft() {
     unit: row.querySelector(".ingredient-unit").value,
   }));
   const steps = [...stepRows.querySelectorAll("textarea")].map((textarea) => textarea.value);
-  sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+  draftSet(DRAFT_KEY, JSON.stringify({
     fields,
     ingredients,
     steps
@@ -332,11 +342,11 @@ function saveDraft() {
 function restoreDraft() {
   let draft = null;
   try {
-    draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+    draft = JSON.parse(draftGet(DRAFT_KEY));
   } catch (error) {
     draft = null;
   }
-  sessionStorage.removeItem(DRAFT_KEY);
+  draftRemove(DRAFT_KEY);
   if (!draft) {
     return false;
   }

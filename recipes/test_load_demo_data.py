@@ -1,22 +1,24 @@
 # Tests: load_demo_data fills the database for a presentation and can be rerun.
+import json
 from io import StringIO
 
 import pytest
 from django.core import mail
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
 from notifications.models import EmailMessage
 from social.models import Comment, Favorite, Follow, Like
 from users.models import User
 
-from .management.commands.load_demo_data import (
-    AUTHORS,
-    COMMENTS,
-    DEFAULT_PASSWORD,
-    FOLLOWS,
-    RECIPES,
-)
+from .management.commands.load_demo_data import DEFAULT_PASSWORD, read_demo_data
+from .management.commands.load_reference_data import read_reference_data
 from .models import Recipe
+
+DATA = read_demo_data()
+AUTHORS = DATA["authors"]
+RECIPES = DATA["recipes"]
+FOLLOWS = DATA["follows"]
+COMMENTS = DATA["comments"]
 
 
 def run_command(*args):
@@ -132,3 +134,80 @@ def test_popular_sort_shows_most_liked_first(api_client):
 
     titles = [item["title"] for item in response.json()["data"]]
     assert set(titles) == {"Борщ український", "Медовик із заварним кремом"}
+
+
+# ---------- Файл даних і фото ----------
+
+
+def test_demo_data_matches_reference_data():
+    reference = read_reference_data()
+    for recipe in [*RECIPES, DATA["hidden_recipe"]]:
+        assert recipe["category"] in reference["categories"]
+        for ingredient in recipe["ingredients"]:
+            assert ingredient["name"] in reference["ingredients"]
+
+
+def test_every_demo_recipe_has_a_credited_photo():
+    for recipe in RECIPES:
+        photo = recipe["photo"]
+        assert photo["url"].startswith(
+            ("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")
+        )
+        assert photo["author"]
+        assert photo["license"]
+        assert photo["source"].startswith("https://commons.wikimedia.org/")
+
+
+@pytest.mark.django_db
+def test_recipes_get_photos():
+    run_command()
+
+    for item in RECIPES:
+        recipe = Recipe.objects.get(title=item["title"])
+        assert recipe.image_url == item["photo"]["url"]
+
+
+@pytest.mark.django_db
+def test_rerun_adds_missing_photo_but_keeps_custom_one():
+    run_command()
+    first, second = RECIPES[0]["title"], RECIPES[1]["title"]
+    Recipe.objects.filter(title=first).update(image_url="")
+    Recipe.objects.filter(title=second).update(image_url="https://example.com/mine.jpg")
+
+    run_command()
+
+    assert Recipe.objects.get(title=first).image_url == RECIPES[0]["photo"]["url"]
+    assert Recipe.objects.get(title=second).image_url == "https://example.com/mine.jpg"
+
+
+@pytest.mark.django_db
+def test_command_reads_another_file(tmp_path):
+    small = {**DATA, "recipes": RECIPES[:1], "likes": [], "favorites": []}
+    small["comments"] = []
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(small, ensure_ascii=False), encoding="utf-8")
+
+    run_command("--file", str(path))
+
+    assert Recipe.objects.count() == 2
+
+
+@pytest.mark.parametrize(
+    "content",
+    ["not json", '{"authors": []}'],
+)
+def test_broken_file_is_a_clear_error(tmp_path, content):
+    path = tmp_path / "demo.json"
+    path.write_text(content, encoding="utf-8")
+
+    with pytest.raises(CommandError):
+        read_demo_data(path)
+
+
+def test_unknown_author_is_a_clear_error(tmp_path):
+    broken = {**DATA, "recipes": [{**RECIPES[0], "author": "nobody"}]}
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
+
+    with pytest.raises(CommandError, match="nobody"):
+        read_demo_data(path)
