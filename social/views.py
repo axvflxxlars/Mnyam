@@ -9,6 +9,7 @@ from rest_framework.permissions import (
     IsAuthenticatedOrReadOnly,
 )
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from notifications.services import queue_email
@@ -58,6 +59,8 @@ def published_recipes():
 
 
 class RecipeCommentsView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "social"
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     @extend_schema(responses={200: CommentPage})
@@ -84,6 +87,8 @@ class RecipeCommentsView(APIView):
 
 
 class CommentDetailView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "social"
     permission_classes = [IsAuthenticated]
 
     @extend_schema(responses={204: None})
@@ -99,6 +104,8 @@ class CommentDetailView(APIView):
 
 
 class RecipeLikeView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "social"
     permission_classes = [IsAuthenticated]
 
     @extend_schema(request=None, responses={201: LikeResponse, 200: LikeResponse})
@@ -124,6 +131,8 @@ class RecipeLikeView(APIView):
 
 
 class RecipeFavoriteView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "social"
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -220,6 +229,8 @@ class UserRecipesView(APIView):
 
 
 class FollowView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "social"
     permission_classes = [IsAuthenticated]
 
     @extend_schema(request=None, responses={201: FollowResponse, 200: FollowResponse})

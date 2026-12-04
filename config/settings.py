@@ -139,6 +139,13 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "config.exceptions.exception_handler_with_envelope",
+    # Логін, реєстрація та скидання пароля обмежуються за IP, соц-дії — за користувачем
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "register": "10/hour",
+        "password_reset": "5/hour",
+        "social": "60/min",
+    },
 }
 
 SIMPLE_JWT = {

@@ -206,6 +206,16 @@ class RecipeListView(APIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+def visible_recipe_or_404(request, pk):
+    """Рецепт, якого немає або який прихований від цього користувача."""
+    recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
+    if recipe.status == Recipe.Status.HIDDEN and (
+        recipe.author_id != request.user.id and not request.user.is_staff
+    ):
+        raise NotFound(f"Рецепт з id={recipe.pk} не знайдено")
+    return recipe
+
+
 class RecipeDetailView(APIView):
     """змінювати — лише автор, видаляти — автор або адміністратор"""
 
@@ -235,7 +245,8 @@ class RecipeDetailView(APIView):
         summary="Змінити рецепт",
         description=(
             "Лише автор. Інгредієнти й кроки замінюються повністю. "
-            "Без поля tags теги лишаються старими."
+            "Без поля tags теги лишаються старими. Прихований модератором "
+            "рецепт для інших користувачів - 404, як і неіснуючий."
         ),
         request=RecipeSerializer,
         responses={
@@ -247,7 +258,7 @@ class RecipeDetailView(APIView):
         },
     )
     def put(self, request, pk):
-        recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
+        recipe = visible_recipe_or_404(request, pk)
         self.check_object_permissions(request, recipe)
         serializer = RecipeSerializer(
             recipe, data=request.data, context={"request": request}
@@ -259,7 +270,10 @@ class RecipeDetailView(APIView):
 
     @extend_schema(
         summary="Видалити рецепт",
-        description="Автор або адміністратор.",
+        description=(
+            "Автор або адміністратор. Прихований модератором рецепт для інших "
+            "користувачів - 404, як і неіснуючий."
+        ),
         responses={
             204: OpenApiResponse(description="Рецепт видалено"),
             401: UNAUTHORIZED,
@@ -268,7 +282,7 @@ class RecipeDetailView(APIView):
         },
     )
     def delete(self, request, pk):
-        recipe = get_or_404(recipe_queryset(), pk, "Рецепт")
+        recipe = visible_recipe_or_404(request, pk)
         self.check_object_permissions(request, recipe)
         recipe.delete()
         logger.info("Видалено рецепт id=%s користувачем id=%s", pk, request.user.id)
