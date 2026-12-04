@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 from django.core import mail
 from django.core.management import call_command
+from django.db import transaction
 
 from users.models import User
 
@@ -215,3 +216,93 @@ def test_admin_queue_list_opens(admin_client, olena, taras):
 
     assert response.status_code == 200
     assert "olena@example.com" in response.content.decode()
+
+
+# ---------- Надсилання одразу після події ----------
+
+
+def test_letter_is_sent_right_after_commit(
+    olena, taras, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True):
+        message = queue_email("follow", olena, {"actor": taras})
+
+    message.refresh_from_db()
+    assert message.status == EmailMessage.Status.SENT
+    assert message.attempts == 1
+    assert [letter.to for letter in mail.outbox] == [["olena@example.com"]]
+
+
+def test_failed_immediate_send_stays_in_queue_for_the_command(
+    olena, taras, monkeypatch, django_capture_on_commit_callbacks
+):
+    def fail(*args, **kwargs):
+        raise ConnectionRefusedError("SMTP server is down")
+
+    monkeypatch.setattr(services, "send_mail", fail)
+    with django_capture_on_commit_callbacks(execute=True):
+        message = queue_email("follow", olena, {"actor": taras})
+
+    message.refresh_from_db()
+    assert message.status == EmailMessage.Status.PENDING
+    assert message.attempts == 1
+    assert "SMTP server is down" in message.error
+
+    monkeypatch.undo()
+    assert send_queued_emails() == (1, 0)
+    assert len(mail.outbox) == 1
+
+
+def test_queue_only_mode_does_not_send(
+    olena, taras, settings, django_capture_on_commit_callbacks
+):
+    settings.EMAIL_SEND_IMMEDIATELY = False
+
+    with django_capture_on_commit_callbacks(execute=True):
+        message = queue_email("follow", olena, {"actor": taras})
+
+    message.refresh_from_db()
+    assert message.status == EmailMessage.Status.PENDING
+    assert mail.outbox == []
+
+
+def test_no_letter_when_the_event_is_rolled_back(
+    olena, taras, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True) as callbacks:
+        with pytest.raises(RuntimeError):
+            with transaction.atomic():
+                queue_email("follow", olena, {"actor": taras})
+                raise RuntimeError("подія не відбулася")
+
+    assert callbacks == []
+    assert mail.outbox == []
+
+
+@pytest.mark.django_db
+def test_registration_sends_verification_letter_at_once(
+    api_client, django_capture_on_commit_callbacks
+):
+    with django_capture_on_commit_callbacks(execute=True):
+        response = api_client.post(
+            "/api/v1/auth/register/",
+            {
+                "username": "nova",
+                "email": "nova@example.com",
+                "password": "Recept12345!",
+            },
+        )
+
+    assert response.status_code == 201
+    assert mail.outbox[0].to == ["nova@example.com"]
+    assert "verify-email.html?uid=" in mail.outbox[0].body
+    assert EmailMessage.objects.get().status == EmailMessage.Status.SENT
+
+
+def test_send_email_now_ignores_already_sent_letter(olena, taras):
+    message = queue_email("follow", olena, {"actor": taras})
+    send_queued_emails()
+
+    services.send_email_now(message.pk)
+
+    assert len(mail.outbox) == 1
