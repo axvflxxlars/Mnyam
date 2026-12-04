@@ -49,13 +49,11 @@ class AuthorShortSerializer(serializers.ModelSerializer):
 
 
 class RecipeIngredientSerializer(serializers.Serializer):
-    # Лише на вході: id інгредієнта
     ingredient_id = serializers.PrimaryKeyRelatedField(
         source="ingredient",
         queryset=Ingredient.objects.all(),
         write_only=True,
     )
-    # Лише на виході: id і назва інгредієнта
     id = serializers.IntegerField(source="ingredient_id", read_only=True)
     name = serializers.CharField(source="ingredient.name", read_only=True)
     # coerce_to_string=False: у відповіді число (2.0), а не рядок ("2.00")
@@ -76,7 +74,6 @@ class RecipeSerializer(serializers.ModelSerializer):
         write_only=True,
     )
     category = CategorySerializer(read_only=True)
-    # Автора не передають у запиті: його підставляє в'юха з токена
     author = AuthorShortSerializer(read_only=True)
     likes_count = serializers.SerializerMethodField()
     comments_count = serializers.SerializerMethodField()

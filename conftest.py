@@ -4,7 +4,7 @@ import pytest
 from rest_framework.test import APIClient
 
 # config.settings refuses to load without SECRET_KEY; tests are not a deployment.
-os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest-at-least-32-bytes")
 os.environ.setdefault("MAILER_BACKEND", "django.core.mail.backends.locmem.EmailBackend")
 
 

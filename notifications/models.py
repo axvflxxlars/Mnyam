@@ -1,9 +1,9 @@
-# E-mail outbox table; the worker is send_email_queue, no Celery.
+# Черга листів: лист іде одразу після події, send_email_queue досилає невдалі.
 from django.db import models
 
 
 class EmailMessage(models.Model):
-    """Лист у черзі: спершу записується в базу, потім його надсилає команда."""
+    """Лист: запис у базі, статус надсилання і текст останньої помилки."""
 
     class Kind(models.TextChoices):
         VERIFY_EMAIL = "verify_email", "Підтвердження пошти"
@@ -28,9 +28,7 @@ class EmailMessage(models.Model):
         default=Status.PENDING,
         verbose_name="статус",
     )
-    # Скільки разів команда пробувала надіслати лист
     attempts = models.PositiveSmallIntegerField(default=0, verbose_name="спроби")
-    # Текст останньої помилки надсилання
     error = models.TextField(blank=True, verbose_name="помилка")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="створено")
     sent_at = models.DateTimeField(null=True, blank=True, verbose_name="надіслано")
