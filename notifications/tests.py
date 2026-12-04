@@ -97,6 +97,16 @@ def test_every_kind_has_templates(olena, taras, borsch, kind, expected):
     assert "&#x27;" not in message.subject + message.body
 
 
+def test_long_recipe_title_is_truncated_in_subject(olena, taras):
+    long_recipe = SimpleNamespace(title="Дуже довга назва рецепта " * 12)
+
+    message = queue_email("like", olena, {"actor": taras, "recipe": long_recipe})
+
+    limit = EmailMessage._meta.get_field("subject").max_length
+    assert len(message.subject) <= limit
+    assert message.subject.endswith("…")
+
+
 def test_queue_email_skips_user_without_email(db, taras, borsch):
     nobody = User.objects.create_user(username="nobody", email="", password="x")
 

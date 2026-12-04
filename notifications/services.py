@@ -46,6 +46,10 @@ def queue_email(kind, to_user, context=None):
     subject = render_to_string(f"notifications/emails/{kind}_subject.txt", data)
     # Тема листа має бути одним рядком, інакше Django не надішле лист
     subject = " ".join(subject.split())
+    # Довга назва рецепта в темі не має ламати збереження листа на PostgreSQL
+    limit = EmailMessage._meta.get_field("subject").max_length
+    if len(subject) > limit:
+        subject = subject[: limit - 1].rstrip() + "…"
     body = render_to_string(f"notifications/emails/{kind}_body.txt", data)
 
     message = EmailMessage.objects.create(
